@@ -1,0 +1,210 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Save } from "lucide-react";
+import { AdminShell } from "@/components/admin/AdminShell";
+import { CloudinaryImageUploader } from "@/components/admin/CloudinaryImageUploader";
+import { adminRequest } from "@/lib/api";
+import type { ProductImage, StoreSettings } from "@/lib/types";
+
+export default function AdminStoreSettingsPage() {
+  const [settings, setSettings] = useState<StoreSettings | null>(null);
+  const [logoImg, setLogoImg] = useState<ProductImage[]>([]);
+  const [saving, setSaving] = useState(false);
+  const [savedMsg, setSavedMsg] = useState("");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    adminRequest<StoreSettings>("/settings/")
+      .then((data) => {
+        setSettings(data);
+        if (data.logo_url) {
+          setLogoImg([
+            {
+              image_url: data.logo_url,
+              public_id: data.logo_public_id,
+              alt_text: data.brand_name,
+              is_primary: true,
+              display_order: 0,
+            },
+          ]);
+        }
+      })
+      .catch((err) => setError(err.message));
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!settings) return;
+    setError("");
+    setSavedMsg("");
+    setSaving(true);
+    try {
+      const updated = await adminRequest<StoreSettings>("/settings/", {
+        method: "PUT",
+        body: JSON.stringify({
+          ...settings,
+          logo_url: logoImg[0]?.image_url || "",
+          logo_public_id: logoImg[0]?.public_id || "",
+        }),
+      });
+      setSettings(updated);
+      setSavedMsg("Store settings updated successfully.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to save settings");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <AdminShell title="Store Settings">
+      {error && (
+        <div className="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 text-xs mb-6">
+          {error}
+        </div>
+      )}
+      {savedMsg && (
+        <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 text-xs mb-6">
+          {savedMsg}
+        </div>
+      )}
+
+      {!settings ? (
+        <p className="text-xs uppercase tracking-[0.2em] text-[#171717]/60">
+          Loading settings...
+        </p>
+      ) : (
+        <form
+          onSubmit={handleSubmit}
+          className="max-w-3xl bg-white border border-[#171717]/10 p-6 sm:p-8 space-y-5"
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5">
+                Brand Name
+              </label>
+              <input
+                value={settings.brand_name}
+                onChange={(e) => setSettings({ ...settings, brand_name: e.target.value })}
+                className="w-full border border-[#171717]/20 px-3.5 py-2.5 text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5">
+                Currency
+              </label>
+              <select
+                value={settings.currency}
+                onChange={(e) => setSettings({ ...settings, currency: e.target.value })}
+                className="w-full border border-[#171717]/20 px-3.5 py-2.5 text-sm bg-white"
+              >
+                <option value="INR">INR (₹)</option>
+                <option value="USD">USD ($)</option>
+                <option value="EUR">EUR (€)</option>
+                <option value="GBP">GBP (£)</option>
+                <option value="AED">AED</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5">
+                WhatsApp Number (with country code) *
+              </label>
+              <input
+                required
+                value={settings.whatsapp_number}
+                onChange={(e) => setSettings({ ...settings, whatsapp_number: e.target.value })}
+                placeholder="919876543210"
+                className="w-full border border-[#171717]/20 px-3.5 py-2.5 text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5">
+                Contact Email
+              </label>
+              <input
+                type="email"
+                value={settings.contact_email}
+                onChange={(e) => setSettings({ ...settings, contact_email: e.target.value })}
+                className="w-full border border-[#171717]/20 px-3.5 py-2.5 text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5">
+                Instagram URL
+              </label>
+              <input
+                type="url"
+                value={settings.instagram_url}
+                onChange={(e) => setSettings({ ...settings, instagram_url: e.target.value })}
+                placeholder="https://instagram.com/poplabels"
+                className="w-full border border-[#171717]/20 px-3.5 py-2.5 text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5">
+                Facebook URL
+              </label>
+              <input
+                type="url"
+                value={settings.facebook_url}
+                onChange={(e) => setSettings({ ...settings, facebook_url: e.target.value })}
+                placeholder="https://facebook.com/poplabels"
+                className="w-full border border-[#171717]/20 px-3.5 py-2.5 text-sm"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5">
+              Announcement Bar Text
+            </label>
+            <input
+              value={settings.announcement_text}
+              onChange={(e) => setSettings({ ...settings, announcement_text: e.target.value })}
+              className="w-full border border-[#171717]/20 px-3.5 py-2.5 text-sm"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5">
+              Store Description
+            </label>
+            <textarea
+              rows={3}
+              value={settings.store_description}
+              onChange={(e) => setSettings({ ...settings, store_description: e.target.value })}
+              className="w-full border border-[#171717]/20 px-3.5 py-2.5 text-sm"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5">
+              Brand Logo (Cloudinary)
+            </label>
+            <CloudinaryImageUploader
+              images={logoImg}
+              onChange={setLogoImg}
+              folder="poplabels/brand"
+              multiple={false}
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={saving}
+            className="inline-flex items-center gap-2 bg-[#171717] text-white px-7 py-3.5 text-xs uppercase tracking-[0.2em] hover:bg-[#171717]/85 disabled:opacity-50"
+          >
+            <Save className="w-4 h-4" />
+            {saving ? "Saving..." : "Save Settings"}
+          </button>
+        </form>
+      )}
+    </AdminShell>
+  );
+}

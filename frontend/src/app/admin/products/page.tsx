@@ -1,0 +1,208 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { Edit3, Eye, EyeOff, Plus, Search, Trash2 } from "lucide-react";
+import { AdminShell } from "@/components/admin/AdminShell";
+import { adminRequest } from "@/lib/api";
+import type { PaginatedResponse, Product } from "@/lib/types";
+
+export default function AdminProductsPage() {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [genderFilter, setGenderFilter] = useState("");
+  const [error, setError] = useState("");
+
+  const loadProducts = async () => {
+    setLoading(true);
+    try {
+      const qs = new URLSearchParams();
+      if (search.trim()) qs.set("search", search.trim());
+      if (genderFilter) qs.set("gender", genderFilter);
+      qs.set("page_size", "50");
+      const res = await adminRequest<PaginatedResponse<Product>>(`/products/?${qs.toString()}`);
+      setProducts(res.results);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load products");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadProducts();
+  }, [genderFilter]);
+
+  const togglePublish = async (p: Product) => {
+    try {
+      await adminRequest(`/products/${p.id}/`, {
+        method: "PATCH",
+        body: JSON.stringify({ is_published: !p.is_published }),
+      });
+      setProducts((prev) =>
+        prev.map((item) =>
+          item.id === p.id ? { ...item, is_published: !item.is_published } : item
+        )
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to update status");
+    }
+  };
+
+  const handleDelete = async (p: Product) => {
+    if (!confirm(`Delete "${p.name}" (${p.sku})? This cannot be undone.`)) return;
+    try {
+      await adminRequest(`/products/${p.id}/`, { method: "DELETE" });
+      setProducts((prev) => prev.filter((item) => item.id !== p.id));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to delete product");
+    }
+  };
+
+  return (
+    <AdminShell
+      title="Products"
+      actions={
+        <Link
+          href="/admin/products/new"
+          className="inline-flex items-center gap-2 bg-[#171717] text-white px-4 py-2 text-xs uppercase tracking-[0.18em] hover:bg-[#171717]/85 transition"
+        >
+          <Plus className="w-3.5 h-3.5" />
+          New Product
+        </Link>
+      }
+    >
+      <div className="space-y-6">
+        {error && (
+          <div className="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 text-xs">
+            {error}
+          </div>
+        )}
+
+        <div className="bg-white border border-[#171717]/10 p-4 flex flex-col sm:flex-row gap-3 justify-between">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              loadProducts();
+            }}
+            className="flex items-center gap-2 border border-[#171717]/20 px-3 py-2 flex-1 max-w-md"
+          >
+            <Search className="w-4 h-4 text-[#171717]/50" />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search by name or SKU..."
+              className="w-full text-xs focus:outline-none"
+            />
+            <button type="submit" className="text-[11px] uppercase tracking-wider font-medium">
+              Search
+            </button>
+          </form>
+
+          <select
+            value={genderFilter}
+            onChange={(e) => setGenderFilter(e.target.value)}
+            className="border border-[#171717]/20 px-3 py-2 text-xs bg-white"
+          >
+            <option value="">All Genders</option>
+            <option value="women">Women</option>
+            <option value="men">Men</option>
+            <option value="unisex">Unisex</option>
+          </select>
+        </div>
+
+        <div className="bg-white border border-[#171717]/10 overflow-x-auto">
+          {loading ? (
+            <p className="p-6 text-xs uppercase tracking-[0.2em] text-[#171717]/60">
+              Loading products...
+            </p>
+          ) : products.length === 0 ? (
+            <p className="p-8 text-sm text-center text-[#171717]/60">
+              No products found.
+            </p>
+          ) : (
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-[#171717]/10 text-[10px] uppercase tracking-[0.2em] text-[#B8B1A5]">
+                  <th className="p-4">Product</th>
+                  <th className="p-4">SKU</th>
+                  <th className="p-4">Gender / Category</th>
+                  <th className="p-4">Price</th>
+                  <th className="p-4">Status</th>
+                  <th className="p-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {products.map((p) => (
+                  <tr key={p.id} className="border-b border-[#F5F3EF] hover:bg-[#F5F3EF]/40">
+                    <td className="p-4">
+                      <div className="flex items-center gap-3">
+                        <div className="relative w-10 h-12 bg-[#F5F3EF] shrink-0 overflow-hidden">
+                          {p.primary_image?.image_url && (
+                            <Image
+                              src={p.primary_image.image_url}
+                              alt={p.name}
+                              fill
+                              sizes="40px"
+                              className="object-cover"
+                            />
+                          )}
+                        </div>
+                        <span className="font-medium">{p.name}</span>
+                      </div>
+                    </td>
+                    <td className="p-4 text-[#171717]/70">{p.sku}</td>
+                    <td className="p-4 capitalize">
+                      {p.gender} / {p.category_name}
+                    </td>
+                    <td className="p-4">
+                      {p.effective_price}
+                      {p.discount_percentage > 0 && (
+                        <span className="ml-1.5 text-[10px] text-emerald-700">
+                          (-{p.discount_percentage}%)
+                        </span>
+                      )}
+                    </td>
+                    <td className="p-4">
+                      <button
+                        type="button"
+                        onClick={() => togglePublish(p)}
+                        className={
+                          p.is_published
+                            ? "inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 px-2.5 py-1 text-[10px] uppercase tracking-wider"
+                            : "inline-flex items-center gap-1 bg-[#F5F3EF] text-[#171717]/70 px-2.5 py-1 text-[10px] uppercase tracking-wider"
+                        }
+                      >
+                        {p.is_published ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
+                        {p.is_published ? "Published" : "Draft"}
+                      </button>
+                    </td>
+                    <td className="p-4 text-right space-x-2">
+                      <Link
+                        href={`/admin/products/${p.id}`}
+                        className="inline-flex p-1.5 hover:bg-[#F5F3EF] text-[#171717]"
+                        title="Edit"
+                      >
+                        <Edit3 className="w-4 h-4" />
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(p)}
+                        className="inline-flex p-1.5 hover:bg-rose-50 text-rose-600"
+                        title="Delete"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </div>
+    </AdminShell>
+  );
+}
