@@ -4,11 +4,14 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Edit3, Plus, Trash2 } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { useAdminToast } from "@/components/admin/AdminToast";
 import { CloudinaryImageUploader } from "@/components/admin/CloudinaryImageUploader";
+import { DeleteConfirmModal } from "@/components/admin/DeleteConfirmModal";
 import { adminRequest } from "@/lib/api";
 import type { Banner, ProductImage } from "@/lib/types";
 
 export default function AdminBannersPage() {
+  const toast = useAdminToast();
   const [banners, setBanners] = useState<Banner[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [heading, setHeading] = useState("");
@@ -21,6 +24,8 @@ export default function AdminBannersPage() {
   const [mobileImg, setMobileImg] = useState<ProductImage[]>([]);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<Banner | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const load = () => {
     adminRequest<Banner[]>("/banners/")
@@ -90,28 +95,40 @@ export default function AdminBannersPage() {
           method: "PUT",
           body: JSON.stringify(payload),
         });
+        toast.success("Banner updated.");
       } else {
         await adminRequest("/banners/", {
           method: "POST",
           body: JSON.stringify(payload),
         });
+        toast.success("Banner created.");
       }
       resetForm();
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save banner");
+      const msg = err instanceof Error ? err.message : "Failed to save banner";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm("Delete this banner?")) return;
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
     try {
-      await adminRequest(`/banners/${id}/`, { method: "DELETE" });
+      await adminRequest(`/banners/${deleteTarget.id}/`, { method: "DELETE" });
+      toast.success("Banner deleted.");
+      setDeleteTarget(null);
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to delete banner");
+      const msg = err instanceof Error ? err.message : "Failed to delete banner";
+      setError(msg);
+      toast.error(msg);
+      setDeleteTarget(null);
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -191,7 +208,7 @@ export default function AdminBannersPage() {
             <input
               value={destinationUrl}
               onChange={(e) => setDestinationUrl(e.target.value)}
-              placeholder="/women"
+              placeholder="/men"
               className="w-full border border-[#171717]/20 px-3 py-2 text-sm"
             />
           </div>
@@ -279,7 +296,7 @@ export default function AdminBannersPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleDelete(b.id)}
+                    onClick={() => setDeleteTarget(b)}
                     className="p-2 hover:bg-rose-50 text-rose-600"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -290,6 +307,19 @@ export default function AdminBannersPage() {
           )}
         </div>
       </div>
+
+      <DeleteConfirmModal
+        open={Boolean(deleteTarget)}
+        title="Delete Banner"
+        message={
+          deleteTarget
+            ? `Are you sure you want to delete the banner "${deleteTarget.heading}"?`
+            : ""
+        }
+        loading={deleting}
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </AdminShell>
   );
 }

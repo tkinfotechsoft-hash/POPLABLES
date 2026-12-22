@@ -23,7 +23,6 @@ export default function AdminDashboardPage() {
         { label: "Published", value: stats.published_products },
         { label: "Drafts", value: stats.draft_products },
         { label: "Men's Products", value: stats.mens_products },
-        { label: "Women's Products", value: stats.womens_products },
         { label: "Total Categories", value: stats.total_categories },
         { label: "On Offer / Discount", value: stats.discounted_products },
       ]
@@ -61,6 +60,31 @@ export default function AdminDashboardPage() {
                 <p className="font-serif text-3xl text-[#171717]">{c.value}</p>
               </div>
             ))}
+            {stats.database_storage && (
+              <div className="bg-white border border-[#171717]/10 p-5 space-y-2">
+                <p className="text-[11px] uppercase tracking-[0.2em] text-[#B8B1A5]">
+                  Database Storage
+                </p>
+                <p className="font-serif text-3xl text-[#171717]">
+                  {stats.database_storage.formatted}
+                </p>
+                <div className="w-full h-1 bg-[#F5F3EF] overflow-hidden">
+                  <div
+                    className="h-full bg-[#171717]"
+                    style={{
+                      width: `${Math.min(
+                        100,
+                        Math.max(2, (stats.database_storage.used_mb / stats.database_storage.limit_mb) * 100)
+                      )}%`,
+                    }}
+                  />
+                </div>
+                <p className="text-[10px] uppercase tracking-[0.16em] text-[#171717]/60">
+                  {stats.database_storage.used_mb} / {stats.database_storage.limit_mb} MB •{" "}
+                  {stats.database_storage.engine}
+                </p>
+              </div>
+            )}
           </div>
 
           <div className="bg-white border border-[#171717]/10 p-6 space-y-4">

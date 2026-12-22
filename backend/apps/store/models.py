@@ -11,8 +11,8 @@ class StoreSettings(models.Model):
     logo_public_id = models.CharField(max_length=255, blank=True)
     whatsapp_number = models.CharField(
         max_length=30,
-        default="919876543210",
-        help_text="International format without + or spaces, e.g. 919876543210",
+        default="918072474131",
+        help_text="International format without + or spaces, e.g. 918072474131",
     )
     contact_email = models.EmailField(default="concierge@poplabels.com")
     instagram_url = models.URLField(max_length=300, blank=True)
@@ -46,8 +46,20 @@ class WhatsAppEnquiry(models.Model):
     """Records a checkout attempt / WhatsApp enquiry without deducting inventory or confirming an order."""
 
     STATUS_PENDING_WHATSAPP = "pending_whatsapp"
+    STATUS_CONFIRMED = "confirmed"
+    STATUS_PACKED = "packed"
+    STATUS_SHIPPED = "shipped"
+    STATUS_DELIVERED = "delivered"
+    STATUS_CANCELLED = "cancelled"
+    STATUS_FAKE = "fake"
     STATUS_CHOICES = [
         (STATUS_PENDING_WHATSAPP, "Pending WhatsApp Confirmation"),
+        (STATUS_CONFIRMED, "Confirmed"),
+        (STATUS_PACKED, "Packed"),
+        (STATUS_SHIPPED, "Shipped"),
+        (STATUS_DELIVERED, "Delivered"),
+        (STATUS_CANCELLED, "Cancelled"),
+        (STATUS_FAKE, "Fake"),
     ]
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)

@@ -1,4 +1,4 @@
-export type Gender = "men" | "women" | "unisex";
+export type Gender = "men" | "unisex";
 
 export interface Category {
   id: string;
@@ -122,9 +122,15 @@ export interface DashboardStats {
   published_products: number;
   draft_products: number;
   mens_products: number;
-  womens_products: number;
   total_categories: number;
   discounted_products: number;
+  database_storage?: {
+    used_bytes: number;
+    used_mb: number;
+    formatted: string;
+    limit_mb: number;
+    engine: string;
+  };
   recently_added: Product[];
 }
 

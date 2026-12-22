@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { clearAdminTokens, getAdminTokens } from "@/lib/api";
+import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
 const ADMIN_NAV = [
@@ -52,7 +53,10 @@ export function AdminShell({
     }
   }, [router]);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    if (supabase) {
+      await supabase.auth.signOut().catch(() => {});
+    }
     clearAdminTokens();
     router.replace("/admin/login");
   };
@@ -78,7 +82,7 @@ export function AdminShell({
       {/* Sidebar */}
       <aside
         className={cn(
-          "fixed lg:static inset-y-0 left-0 z-50 w-64 bg-[#171717] text-white flex flex-col justify-between transition-transform duration-200",
+          "fixed lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:overflow-y-auto inset-y-0 left-0 z-50 w-64 bg-[#171717] text-white flex flex-col justify-between transition-transform duration-200",
           sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         )}
       >

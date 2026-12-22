@@ -12,7 +12,7 @@ interface CartContextValue {
   isDrawerOpen: boolean;
   openDrawer: () => void;
   closeDrawer: () => void;
-  addItem: (item: CartItem) => void;
+  addItem: (item: CartItem, options?: { openDrawer?: boolean }) => void;
   updateQuantity: (productId: string, size: string, colour: string, quantity: number) => void;
   removeItem: (productId: string, size: string, colour: string) => void;
   clearCart: () => void;
@@ -56,7 +56,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, [items, hydrated]);
 
-  const addItem = useCallback((incoming: CartItem) => {
+  const addItem = useCallback((incoming: CartItem, options?: { openDrawer?: boolean }) => {
     if (!incoming.inStock) return;
     setItems((prev) => {
       const key = itemKey(incoming.productId, incoming.size, incoming.colour);
@@ -70,7 +70,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       }
       return [...prev, incoming];
     });
-    setIsDrawerOpen(true);
+    if (options?.openDrawer !== false) {
+      setIsDrawerOpen(true);
+    }
   }, []);
 
   const updateQuantity = useCallback(

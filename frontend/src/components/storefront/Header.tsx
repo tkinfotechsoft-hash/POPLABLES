@@ -9,7 +9,6 @@ import { useCart } from "./CartProvider";
 
 const NAV_LINKS = [
   { href: "/men", label: "Men" },
-  { href: "/women", label: "Women" },
   { href: "/new-arrivals", label: "New Arrivals" },
   { href: "/offers", label: "Offers" },
   { href: "/about", label: "About" },
@@ -108,7 +107,7 @@ export function Header({ settings }: { settings: StoreSettings }) {
 
       {/* Expandable Search Bar */}
       {searchOpen && (
-        <div className="border-t border-[#171717]/10 bg-[#F5F3EF] px-4 sm:px-8 py-4">
+        <div className="border-t border-[#171717]/10 bg-[#F5F3EF] px-4 sm:px-8 py-4 animate-fade">
           <form
             onSubmit={handleSearch}
             className="max-w-2xl mx-auto flex items-center gap-3 border-b border-[#171717] pb-2"
@@ -134,7 +133,7 @@ export function Header({ settings }: { settings: StoreSettings }) {
 
       {/* Mobile Navigation Drawer */}
       {mobileOpen && (
-        <div className="lg:hidden border-t border-[#171717]/10 bg-white px-6 py-6 space-y-5">
+        <div className="lg:hidden border-t border-[#171717]/10 bg-white px-6 py-6 space-y-5 animate-fade">
           <form onSubmit={handleSearch} className="flex items-center gap-2 border border-[#171717]/20 px-3 py-2">
             <Search className="w-4 h-4 text-[#171717]/50" />
             <input

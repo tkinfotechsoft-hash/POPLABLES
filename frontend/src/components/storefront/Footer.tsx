@@ -31,11 +31,6 @@ export function Footer({ settings }: { settings: StoreSettings }) {
               </Link>
             </li>
             <li>
-              <Link href="/women" className="hover:text-[#B8B1A5] transition">
-                Women&apos;s Collection
-              </Link>
-            </li>
-            <li>
               <Link href="/new-arrivals" className="hover:text-[#B8B1A5] transition">
                 New Arrivals
               </Link>

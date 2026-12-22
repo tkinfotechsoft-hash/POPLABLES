@@ -124,7 +124,7 @@ class PopLabelsAPITests(APITestCase):
                 "heading": "AUTUMN EDIT",
                 "subtitle": "Minimalist Tailoring",
                 "cta_text": "Shop Now",
-                "destination_url": "/women",
+                "destination_url": "/men",
                 "desktop_image_url": "https://res.cloudinary.com/demo/image/upload/sample.jpg",
                 "is_visible": True,
             },
@@ -151,7 +151,7 @@ class PopLabelsAPITests(APITestCase):
         product = Product.objects.create(
             name="Silk Evening Shirt",
             sku="PL-W-SH-009",
-            gender="women",
+            gender="men",
             category=self.category_men,
             regular_price=Decimal("5000.00"),
             offer_price=Decimal("3500.00"),
@@ -199,8 +199,46 @@ class PopLabelsAPITests(APITestCase):
         self.assertEqual(Decimal(ok_resp.data["total"]), Decimal("7000.00"))
         self.assertTrue(ok_resp.data["order_reference"].startswith("PL-"))
 
-        # Admin can view the pending enquiry
+        # Admin can view the pending enquiry, update process status, and auto-delete if marked fake
         self._auth_admin()
         enq_resp = self.client.get("/api/v1/admin/enquiries/")
         self.assertEqual(enq_resp.status_code, status.HTTP_200_OK)
         self.assertEqual(enq_resp.data["count"], 1)
+        enq_id = enq_resp.data["results"][0]["id"]
+
+        patch_ok = self.client.patch(
+            f"/api/v1/admin/enquiries/{enq_id}/",
+            {"status": "confirmed"},
+            format="json",
+        )
+        self.assertEqual(patch_ok.status_code, status.HTTP_200_OK)
+        self.assertEqual(patch_ok.data["status"], "confirmed")
+
+        patch_fake = self.client.patch(
+            f"/api/v1/admin/enquiries/{enq_id}/",
+            {"status": "fake"},
+            format="json",
+        )
+        self.assertEqual(patch_fake.status_code, status.HTTP_200_OK)
+        self.assertTrue(patch_fake.data["deleted"])
+        self.assertEqual(self.client.get("/api/v1/admin/enquiries/").data["count"], 0)
+
+        # Admin can add a manual order
+        manual_resp = self.client.post(
+            "/api/v1/admin/enquiries/",
+            {
+                "full_name": "Vikram Rao",
+                "mobile_number": "9876543210",
+                "address": "45 Indiranagar",
+                "city": "Bengaluru",
+                "state": "Karnataka",
+                "pin_code": "560038",
+                "status": "packed",
+                "items": [
+                    {"product_id": str(product.id), "size": "L", "colour": "Black", "quantity": 1}
+                ],
+            },
+            format="json",
+        )
+        self.assertEqual(manual_resp.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(manual_resp.data["status"], "packed")

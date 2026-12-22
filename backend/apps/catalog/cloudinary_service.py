@@ -1,5 +1,8 @@
+import os
+import uuid
 import cloudinary.uploader
 from django.conf import settings
+from django.core.files.storage import default_storage
 from PIL import Image
 from rest_framework.exceptions import ValidationError
 
@@ -24,19 +27,34 @@ def validate_image_file(file_obj) -> None:
         file_obj.seek(0)
 
 
-def upload_to_cloudinary(file_obj, folder: str = "poplabels/products") -> dict:
-    """Upload a validated image file to Cloudinary and return URL + public_id."""
-    if not (
+def upload_to_cloudinary(file_obj, folder: str = "poplabels/products", request=None) -> dict:
+    """Upload a validated image file to Cloudinary, or local media in DEBUG when Cloudinary is unset."""
+    validate_image_file(file_obj)
+
+    has_cloudinary = bool(
         settings.CLOUDINARY_CLOUD_NAME
         and settings.CLOUDINARY_API_KEY
         and settings.CLOUDINARY_API_SECRET
-    ):
-        raise ValidationError(
-            "Cloudinary credentials are not configured on the server. "
-            "Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET."
-        )
+    )
 
-    validate_image_file(file_obj)
+    if not has_cloudinary:
+        if not settings.DEBUG:
+            raise ValidationError(
+                "Cloudinary credentials are not configured on the server. "
+                "Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET."
+            )
+        ext = os.path.splitext(file_obj.name)[1].lower() or ".jpg"
+        rel_path = f"uploads/{uuid.uuid4().hex}{ext}"
+        saved_path = default_storage.save(rel_path, file_obj)
+        media_url = f"{settings.MEDIA_URL}{saved_path}"
+        full_url = request.build_absolute_uri(media_url) if request else media_url
+        return {
+            "image_url": full_url,
+            "public_id": f"local:{saved_path}",
+            "width": None,
+            "height": None,
+        }
+
     result = cloudinary.uploader.upload(
         file_obj,
         folder=folder,
@@ -53,8 +71,13 @@ def upload_to_cloudinary(file_obj, folder: str = "poplabels/products") -> dict:
 
 
 def delete_from_cloudinary(public_id: str) -> None:
-    """Safely remove an asset from Cloudinary if credentials are present."""
+    """Safely remove an asset from Cloudinary (or local media if prefixed with local:)."""
     if not public_id:
+        return
+    if public_id.startswith("local:"):
+        rel_path = public_id[len("local:"):]
+        if default_storage.exists(rel_path):
+            default_storage.delete(rel_path)
         return
     if (
         settings.CLOUDINARY_CLOUD_NAME
@@ -64,5 +87,4 @@ def delete_from_cloudinary(public_id: str) -> None:
         try:
             cloudinary.uploader.destroy(public_id, resource_type="image")
         except Exception:
-            # Log or ignore remote cleanup failure so DB delete isn't blocked
             pass

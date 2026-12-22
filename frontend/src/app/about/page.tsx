@@ -55,7 +55,7 @@ export default async function AboutPage() {
 
       <section className="pb-20 text-center">
         <Link
-          href="/women"
+          href="/men"
           className="inline-block bg-[#171717] text-white px-8 py-3.5 text-xs uppercase tracking-[0.22em] hover:bg-[#171717]/85 transition"
         >
           Explore Collections

@@ -5,15 +5,20 @@ import Image from "next/image";
 import Link from "next/link";
 import { Edit3, Eye, EyeOff, Plus, Search, Trash2 } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { useAdminToast } from "@/components/admin/AdminToast";
+import { DeleteConfirmModal } from "@/components/admin/DeleteConfirmModal";
 import { adminRequest } from "@/lib/api";
 import type { PaginatedResponse, Product } from "@/lib/types";
 
 export default function AdminProductsPage() {
+  const toast = useAdminToast();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [genderFilter, setGenderFilter] = useState("");
   const [error, setError] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<Product | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const loadProducts = async () => {
     setLoading(true);
@@ -46,18 +51,28 @@ export default function AdminProductsPage() {
           item.id === p.id ? { ...item, is_published: !item.is_published } : item
         )
       );
+      toast.success(p.is_published ? "Product moved to drafts." : "Product published.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to update status");
+      const msg = err instanceof Error ? err.message : "Failed to update status";
+      setError(msg);
+      toast.error(msg);
     }
   };
 
-  const handleDelete = async (p: Product) => {
-    if (!confirm(`Delete "${p.name}" (${p.sku})? This cannot be undone.`)) return;
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
     try {
-      await adminRequest(`/products/${p.id}/`, { method: "DELETE" });
-      setProducts((prev) => prev.filter((item) => item.id !== p.id));
+      await adminRequest(`/products/${deleteTarget.id}/`, { method: "DELETE" });
+      setProducts((prev) => prev.filter((item) => item.id !== deleteTarget.id));
+      toast.success("Product deleted.");
+      setDeleteTarget(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to delete product");
+      const msg = err instanceof Error ? err.message : "Failed to delete product";
+      setError(msg);
+      toast.error(msg);
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -107,7 +122,6 @@ export default function AdminProductsPage() {
             className="border border-[#171717]/20 px-3 py-2 text-xs bg-white"
           >
             <option value="">All Genders</option>
-            <option value="women">Women</option>
             <option value="men">Men</option>
             <option value="unisex">Unisex</option>
           </select>
@@ -189,7 +203,7 @@ export default function AdminProductsPage() {
                       </Link>
                       <button
                         type="button"
-                        onClick={() => handleDelete(p)}
+                        onClick={() => setDeleteTarget(p)}
                         className="inline-flex p-1.5 hover:bg-rose-50 text-rose-600"
                         title="Delete"
                       >
@@ -203,6 +217,19 @@ export default function AdminProductsPage() {
           )}
         </div>
       </div>
+
+      <DeleteConfirmModal
+        open={Boolean(deleteTarget)}
+        title="Delete Product"
+        message={
+          deleteTarget
+            ? `Are you sure you want to delete "${deleteTarget.name}" (${deleteTarget.sku})? This action cannot be undone.`
+            : ""
+        }
+        loading={deleting}
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </AdminShell>
   );
 }

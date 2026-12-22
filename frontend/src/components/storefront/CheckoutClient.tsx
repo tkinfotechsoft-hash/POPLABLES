@@ -238,7 +238,7 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
           Add items to your shopping bag before proceeding to checkout.
         </p>
         <Link
-          href="/women"
+          href="/men"
           className="inline-block bg-[#171717] text-white px-7 py-3.5 text-xs uppercase tracking-[0.2em]"
         >
           Browse Collection

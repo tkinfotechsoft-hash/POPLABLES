@@ -24,8 +24,8 @@ export function formatPrice(value: string | number, currency = "INR"): string {
 }
 
 export function normalizeWhatsAppNumber(raw?: string): string {
-  const cleaned = (raw || "919876543210").replace(/[^\d]/g, "");
-  return cleaned || "919876543210";
+  const cleaned = (raw || "918072474131").replace(/[^\d]/g, "");
+  return cleaned || "918072474131";
 }
 
 export interface WhatsAppOrderParams {

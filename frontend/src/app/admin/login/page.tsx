@@ -4,11 +4,12 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Lock } from "lucide-react";
-import { adminLogin } from "@/lib/api";
+import { adminLogin, adminSupabaseLogin } from "@/lib/api";
+import { isSupabaseAuthEnabled, supabase } from "@/lib/supabase";
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -18,7 +19,18 @@ export default function AdminLoginPage() {
     setError("");
     setLoading(true);
     try {
-      await adminLogin(username, password);
+      if (isSupabaseAuthEnabled && supabase) {
+        const { data, error: sbError } = await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        });
+        if (sbError || !data.session?.access_token) {
+          throw new Error(sbError?.message || "Invalid email or password.");
+        }
+        await adminSupabaseLogin(data.session.access_token);
+      } else {
+        await adminLogin(email.trim(), password);
+      }
       router.replace("/admin");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Authentication failed");
@@ -47,13 +59,14 @@ export default function AdminLoginPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5">
-              Username or Email
+              {isSupabaseAuthEnabled ? "Admin Email" : "Username or Email"}
             </label>
             <input
               required
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="admin@poplabels.com"
+              type={isSupabaseAuthEnabled ? "email" : "text"}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="dtharunkrishna65@gmail.com"
               className="w-full border border-[#171717]/20 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#171717]"
             />
           </div>

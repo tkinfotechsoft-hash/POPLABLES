@@ -4,22 +4,27 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Edit3, Plus, Trash2 } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { useAdminToast } from "@/components/admin/AdminToast";
 import { CloudinaryImageUploader } from "@/components/admin/CloudinaryImageUploader";
+import { DeleteConfirmModal } from "@/components/admin/DeleteConfirmModal";
 import { adminRequest } from "@/lib/api";
 import type { Category, Gender, ProductImage } from "@/lib/types";
 
 export default function AdminCategoriesPage() {
+  const toast = useAdminToast();
   const [categories, setCategories] = useState<Category[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
-  const [gender, setGender] = useState<Gender>("women");
+  const [gender, setGender] = useState<Gender>("men");
   const [description, setDescription] = useState("");
   const [displayOrder, setDisplayOrder] = useState(0);
   const [isActive, setIsActive] = useState(true);
   const [images, setImages] = useState<ProductImage[]>([]);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<Category | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const load = () => {
     adminRequest<Category[]>("/categories/")
@@ -35,7 +40,7 @@ export default function AdminCategoriesPage() {
     setEditingId(null);
     setName("");
     setSlug("");
-    setGender("women");
+    setGender("men");
     setDescription("");
     setDisplayOrder(0);
     setIsActive(true);
@@ -86,29 +91,41 @@ export default function AdminCategoriesPage() {
           method: "PUT",
           body: JSON.stringify(payload),
         });
+        toast.success("Category updated.");
       } else {
         await adminRequest("/categories/", {
           method: "POST",
           body: JSON.stringify(payload),
         });
+        toast.success("Category created.");
       }
       resetForm();
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save category");
+      const msg = err instanceof Error ? err.message : "Failed to save category";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }
   };
 
-  const handleDelete = async (c: Category) => {
-    if (!confirm(`Delete category "${c.name}"?`)) return;
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
     setError("");
+    setDeleting(true);
     try {
-      await adminRequest(`/categories/${c.id}/`, { method: "DELETE" });
+      await adminRequest(`/categories/${deleteTarget.id}/`, { method: "DELETE" });
+      toast.success("Category deleted.");
+      setDeleteTarget(null);
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to delete category");
+      const msg = err instanceof Error ? err.message : "Failed to delete category";
+      setError(msg);
+      toast.error(msg);
+      setDeleteTarget(null);
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -159,7 +176,6 @@ export default function AdminCategoriesPage() {
                 onChange={(e) => setGender(e.target.value as Gender)}
                 className="w-full border border-[#171717]/20 px-3 py-2 text-sm bg-white"
               >
-                <option value="women">Women</option>
                 <option value="men">Men</option>
                 <option value="unisex">Unisex</option>
               </select>
@@ -277,7 +293,7 @@ export default function AdminCategoriesPage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleDelete(c)}
+                      onClick={() => setDeleteTarget(c)}
                       className="p-1.5 hover:bg-rose-50 text-rose-600"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -289,6 +305,19 @@ export default function AdminCategoriesPage() {
           </table>
         </div>
       </div>
+
+      <DeleteConfirmModal
+        open={Boolean(deleteTarget)}
+        title="Delete Category"
+        message={
+          deleteTarget
+            ? `Are you sure you want to delete the category "${deleteTarget.name}"?`
+            : ""
+        }
+        loading={deleting}
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </AdminShell>
   );
 }

@@ -38,18 +38,12 @@ export function CartPageClient({ currency = "INR" }: { currency?: string }) {
         <ShoppingBag className="w-12 h-12 mx-auto text-[#B8B1A5]" />
         <h1 className="font-serif text-3xl md:text-4xl font-normal">Your Shopping Bag is Empty</h1>
         <p className="text-sm text-[#171717]/65 max-w-md mx-auto">
-          Discover our men&apos;s and women&apos;s collections and add pieces to your bag for effortless WhatsApp checkout.
+          Discover our men&apos;s collection and add pieces to your bag for effortless WhatsApp checkout.
         </p>
         <div className="flex justify-center gap-4 pt-2">
           <Link
-            href="/women"
-            className="bg-[#171717] text-white px-7 py-3.5 text-xs uppercase tracking-[0.2em]"
-          >
-            Shop Women
-          </Link>
-          <Link
             href="/men"
-            className="border border-[#171717] px-7 py-3.5 text-xs uppercase tracking-[0.2em] hover:bg-[#171717] hover:text-white transition"
+            className="bg-[#171717] text-white px-7 py-3.5 text-xs uppercase tracking-[0.2em]"
           >
             Shop Men
           </Link>
@@ -68,7 +62,7 @@ export function CartPageClient({ currency = "INR" }: { currency?: string }) {
           </h1>
         </div>
         <Link
-          href="/women"
+          href="/men"
           className="text-xs uppercase tracking-[0.18em] text-[#171717]/70 hover:text-[#171717]"
         >
           Continue Browsing

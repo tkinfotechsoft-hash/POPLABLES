@@ -5,12 +5,14 @@ import { useRouter } from "next/navigation";
 import { Plus, Trash2 } from "lucide-react";
 import { adminRequest } from "@/lib/api";
 import type { Category, Gender, Product, ProductImage, ProductVariant } from "@/lib/types";
+import { useAdminToast } from "./AdminToast";
 import { CloudinaryImageUploader } from "./CloudinaryImageUploader";
 
 const DEFAULT_SIZES = ["XS", "S", "M", "L", "XL", "XXL"];
 
 export function ProductForm({ productId }: { productId?: string }) {
   const router = useRouter();
+  const toast = useAdminToast();
   const isEdit = Boolean(productId);
 
   const [categories, setCategories] = useState<Category[]>([]);
@@ -21,7 +23,7 @@ export function ProductForm({ productId }: { productId?: string }) {
   const [name, setName] = useState("");
   const [sku, setSku] = useState("");
   const [slug, setSlug] = useState("");
-  const [gender, setGender] = useState<Gender>("women");
+  const [gender, setGender] = useState<Gender>("men");
   const [category, setCategory] = useState("");
   const [subcategory, setSubcategory] = useState("");
   const [description, setDescription] = useState("");
@@ -34,7 +36,7 @@ export function ProductForm({ productId }: { productId?: string }) {
   const [isNewArrival, setIsNewArrival] = useState(true);
   const [isTrending, setIsTrending] = useState(false);
   const [isBestseller, setIsBestseller] = useState(false);
-  const [isPublished, setIsPublished] = useState(false);
+  const [isPublished, setIsPublished] = useState(true);
 
   const [images, setImages] = useState<ProductImage[]>([]);
   const [variants, setVariants] = useState<ProductVariant[]>([
@@ -150,16 +152,20 @@ export function ProductForm({ productId }: { productId?: string }) {
           method: "PUT",
           body: JSON.stringify(payload),
         });
+        toast.success("Product updated successfully.");
       } else {
         await adminRequest("/products/", {
           method: "POST",
           body: JSON.stringify(payload),
         });
+        toast.success("Product created successfully.");
       }
 
       router.push("/admin/products");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save product");
+      const msg = err instanceof Error ? err.message : "Failed to save product";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }
@@ -231,7 +237,6 @@ export function ProductForm({ productId }: { productId?: string }) {
                   onChange={(e) => setGender(e.target.value as Gender)}
                   className="w-full border border-[#171717]/20 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-[#171717]"
                 >
-                  <option value="women">Women</option>
                   <option value="men">Men</option>
                   <option value="unisex">Unisex</option>
                 </select>

@@ -1,3 +1,6 @@
+import os
+from django.core.cache import cache
+from django.db import connection
 from django.db.models import Count, Q
 from rest_framework import generics, permissions, status, viewsets
 from rest_framework.exceptions import ValidationError
@@ -5,6 +8,7 @@ from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.store.cache_utils import invalidate_public_cache
 from .cloudinary_service import delete_from_cloudinary, upload_to_cloudinary
 from .filters import ProductFilter
 from .models import Category, Product
@@ -98,6 +102,7 @@ class AdminProductViewSet(viewsets.ModelViewSet):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         product = serializer.save()
+        invalidate_public_cache()
         return Response(ProductDetailSerializer(product).data, status=status.HTTP_201_CREATED)
 
     def update(self, request, *args, **kwargs):
@@ -106,12 +111,14 @@ class AdminProductViewSet(viewsets.ModelViewSet):
         serializer = self.get_serializer(instance, data=request.data, partial=partial)
         serializer.is_valid(raise_exception=True)
         product = serializer.save()
+        invalidate_public_cache()
         return Response(ProductDetailSerializer(product).data)
 
     def perform_destroy(self, instance):
         for img in instance.images.all():
             delete_from_cloudinary(img.public_id)
         instance.delete()
+        invalidate_public_cache()
 
 
 class AdminCategoryViewSet(viewsets.ModelViewSet):
@@ -126,6 +133,14 @@ class AdminCategoryViewSet(viewsets.ModelViewSet):
             published_product_count=Count("products", filter=Q(products__is_published=True))
         ).order_by("display_order", "name")
 
+    def perform_create(self, serializer):
+        serializer.save()
+        invalidate_public_cache()
+
+    def perform_update(self, serializer):
+        serializer.save()
+        invalidate_public_cache()
+
     def destroy(self, request, *args, **kwargs):
         instance = self.get_object()
         if instance.products.exists():
@@ -135,6 +150,7 @@ class AdminCategoryViewSet(viewsets.ModelViewSet):
             )
         delete_from_cloudinary(instance.image_public_id)
         instance.delete()
+        invalidate_public_cache()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -157,7 +173,7 @@ class AdminMediaUploadView(APIView):
         }
         if folder not in allowed_folders:
             folder = "poplabels/products"
-        uploaded = upload_to_cloudinary(file_obj, folder=folder)
+        uploaded = upload_to_cloudinary(file_obj, folder=folder, request=request)
         return Response(uploaded, status=status.HTTP_201_CREATED)
 
 
@@ -175,9 +191,35 @@ class AdminMediaDeleteView(APIView):
 
 
 class AdminDashboardStatsView(APIView):
-    """Aggregated catalog metrics for the admin dashboard."""
+    """Aggregated catalog metrics and database storage usage for the admin dashboard."""
 
     permission_classes = [permissions.IsAdminUser]
+
+    def _get_database_storage(self) -> dict:
+        used_bytes = 0
+        engine_label = "PostgreSQL" if connection.vendor == "postgresql" else connection.vendor.upper()
+        try:
+            if connection.vendor == "postgresql":
+                with connection.cursor() as cursor:
+                    cursor.execute("SELECT pg_database_size(current_database())")
+                    row = cursor.fetchone()
+                    used_bytes = int(row[0]) if row and row[0] else 0
+            elif connection.vendor == "sqlite":
+                db_path = connection.settings_dict.get("NAME")
+                if db_path and os.path.exists(db_path):
+                    used_bytes = os.path.getsize(db_path)
+        except Exception:
+            used_bytes = 0
+
+        used_mb = round(used_bytes / (1024 * 1024), 2)
+        formatted = f"{used_mb} MB" if used_mb >= 0.01 else f"{round(used_bytes / 1024, 1)} KB"
+        return {
+            "used_bytes": used_bytes,
+            "used_mb": used_mb,
+            "formatted": formatted,
+            "limit_mb": 500,
+            "engine": engine_label,
+        }
 
     def get(self, request):
         products = Product.objects.all()
@@ -192,9 +234,9 @@ class AdminDashboardStatsView(APIView):
                 "published_products": products.filter(is_published=True).count(),
                 "draft_products": products.filter(is_published=False).count(),
                 "mens_products": products.filter(gender="men").count(),
-                "womens_products": products.filter(gender="women").count(),
                 "total_categories": Category.objects.count(),
                 "discounted_products": products.filter(offer_price__isnull=False, discount_percentage__gt=0).count(),
+                "database_storage": self._get_database_storage(),
                 "recently_added": ProductListSerializer(recent, many=True).data,
             }
         )

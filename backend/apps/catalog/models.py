@@ -8,17 +8,16 @@ from django.utils.text import slugify
 
 class GenderChoices(models.TextChoices):
     MEN = "men", "Men"
-    WOMEN = "women", "Women"
     UNISEX = "unisex", "Unisex"
 
 
 class Category(models.Model):
-    """Dynamic clothing category managed by admin (Men's / Women's / Unisex)."""
+    """Dynamic clothing category managed by admin (Men's / Unisex)."""
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField(max_length=120)
     slug = models.SlugField(max_length=140, unique=True)
-    gender = models.CharField(max_length=10, choices=GenderChoices.choices, default=GenderChoices.WOMEN)
+    gender = models.CharField(max_length=10, choices=GenderChoices.choices, default=GenderChoices.MEN)
     description = models.TextField(blank=True)
     image_url = models.URLField(max_length=500, blank=True)
     image_public_id = models.CharField(max_length=255, blank=True)
@@ -53,7 +52,7 @@ class Product(models.Model):
     name = models.CharField(max_length=220)
     sku = models.CharField(max_length=80, unique=True)
     slug = models.SlugField(max_length=240, unique=True)
-    gender = models.CharField(max_length=10, choices=GenderChoices.choices, default=GenderChoices.WOMEN)
+    gender = models.CharField(max_length=10, choices=GenderChoices.choices, default=GenderChoices.MEN)
     category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name="products")
     subcategory = models.CharField(max_length=120, blank=True)
     description = models.TextField(blank=True)

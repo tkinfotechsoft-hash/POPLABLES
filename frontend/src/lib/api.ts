@@ -18,7 +18,7 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   brand_name: "POPLABELS",
   logo_url: "",
   logo_public_id: "",
-  whatsapp_number: "919876543210",
+  whatsapp_number: "918072474131",
   contact_email: "concierge@poplabels.com",
   instagram_url: "",
   facebook_url: "",
@@ -33,6 +33,7 @@ async function publicFetch<T>(path: string, fallback: T): Promise<T> {
   try {
     const res = await fetch(`${API_BASE}/api/v1${path}`, {
       cache: "no-store",
+      signal: AbortSignal.timeout(15000),
     });
     if (!res.ok) return fallback;
     return (await res.json()) as T;
@@ -43,6 +44,32 @@ async function publicFetch<T>(path: string, fallback: T): Promise<T> {
 
 export async function getPublicSettings(): Promise<StoreSettings> {
   return publicFetch<StoreSettings>("/settings/", DEFAULT_STORE_SETTINGS);
+}
+
+export interface HomeAggregatePayload {
+  settings: StoreSettings;
+  banners: Banner[];
+  categories: Category[];
+  offers: Offer[];
+  new_arrivals: Product[];
+  trending: Product[];
+  bestsellers: Product[];
+  featured: Product[];
+  on_offer: Product[];
+}
+
+export async function getPublicHomeData(): Promise<HomeAggregatePayload> {
+  return publicFetch<HomeAggregatePayload>("/home/", {
+    settings: DEFAULT_STORE_SETTINGS,
+    banners: [],
+    categories: [],
+    offers: [],
+    new_arrivals: [],
+    trending: [],
+    bestsellers: [],
+    featured: [],
+    on_offer: [],
+  });
 }
 
 export async function getPublicBanners(): Promise<Banner[]> {
@@ -178,6 +205,27 @@ export async function adminLogin(username: string, password: string) {
   return data;
 }
 
+export async function adminSupabaseLogin(accessToken: string) {
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}/api/v1/admin/auth/supabase/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ access_token: accessToken }),
+    });
+  } catch {
+    throw new Error(
+      `Cannot reach backend API at ${API_BASE}. Make sure the Django server is running on port 8000.`
+    );
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data?.detail || "Supabase admin verification failed");
+  }
+  setAdminTokens(data.access, data.refresh);
+  return data;
+}
+
 export async function adminRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
   const { access } = getAdminTokens();
   const headers = new Headers(init.headers);
@@ -241,7 +289,10 @@ export function uploadAdminImage(
         if (xhr.status >= 200 && xhr.status < 300) {
           resolve(data);
         } else {
-          reject(new Error(data?.detail || data?.file?.[0] || "Upload failed"));
+          const msg = Array.isArray(data)
+            ? data.join(" ")
+            : data?.detail || data?.file?.[0] || "Upload failed";
+          reject(new Error(msg));
         }
       } catch {
         reject(new Error("Upload failed"));

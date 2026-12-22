@@ -3,10 +3,13 @@
 import { useEffect, useState } from "react";
 import { Edit3, Plus, Trash2 } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { useAdminToast } from "@/components/admin/AdminToast";
+import { DeleteConfirmModal } from "@/components/admin/DeleteConfirmModal";
 import { adminRequest } from "@/lib/api";
 import type { Offer, PaginatedResponse, Product } from "@/lib/types";
 
 export default function AdminOffersPage() {
+  const toast = useAdminToast();
   const [offers, setOffers] = useState<Offer[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -21,6 +24,8 @@ export default function AdminOffersPage() {
 
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<Offer | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const load = () => {
     adminRequest<Offer[]>("/offers/")
@@ -82,28 +87,40 @@ export default function AdminOffersPage() {
           method: "PUT",
           body: JSON.stringify(payload),
         });
+        toast.success("Offer updated.");
       } else {
         await adminRequest("/offers/", {
           method: "POST",
           body: JSON.stringify(payload),
         });
+        toast.success("Offer created.");
       }
       resetForm();
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save offer");
+      const msg = err instanceof Error ? err.message : "Failed to save offer";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm("Delete this offer?")) return;
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
     try {
-      await adminRequest(`/offers/${id}/`, { method: "DELETE" });
+      await adminRequest(`/offers/${deleteTarget.id}/`, { method: "DELETE" });
+      toast.success("Offer deleted.");
+      setDeleteTarget(null);
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to delete offer");
+      const msg = err instanceof Error ? err.message : "Failed to delete offer";
+      setError(msg);
+      toast.error(msg);
+      setDeleteTarget(null);
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -266,7 +283,7 @@ export default function AdminOffersPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleDelete(o.id)}
+                    onClick={() => setDeleteTarget(o)}
                     className="p-2 hover:bg-rose-50 text-rose-600"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -277,6 +294,19 @@ export default function AdminOffersPage() {
           )}
         </div>
       </div>
+
+      <DeleteConfirmModal
+        open={Boolean(deleteTarget)}
+        title="Delete Offer"
+        message={
+          deleteTarget
+            ? `Are you sure you want to delete the offer "${deleteTarget.title}"?`
+            : ""
+        }
+        loading={deleting}
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </AdminShell>
   );
 }

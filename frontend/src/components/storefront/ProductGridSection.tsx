@@ -47,8 +47,14 @@ export function ProductGridSection({
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-10 md:gap-x-6 md:gap-y-12">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} currency={currency} />
+          {products.map((product, idx) => (
+            <div
+              key={product.id}
+              className="animate-editorial"
+              style={{ animationDelay: `${Math.min(idx, 7) * 55}ms` }}
+            >
+              <ProductCard product={product} currency={currency} />
+            </div>
           ))}
         </div>
       </div>

@@ -5,38 +5,24 @@ import { HeroBanner } from "@/components/storefront/HeroBanner";
 import { ProductGridSection } from "@/components/storefront/ProductGridSection";
 import { StorefrontShell } from "@/components/storefront/StorefrontShell";
 import {
-  getPublicBanners,
-  getPublicCategories,
-  getPublicOffers,
-  getPublicProducts,
-  getPublicSettings,
+  getPublicHomeData,
 } from "@/lib/api";
 import { buildWhatsAppContactUrl } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [
+  const {
     settings,
     banners,
     categories,
-    newArrivals,
-    trending,
-    bestsellers,
-    featured,
-    onOffer,
     offers,
-  ] = await Promise.all([
-    getPublicSettings(),
-    getPublicBanners(),
-    getPublicCategories(),
-    getPublicProducts({ is_new_arrival: true, page_size: 8 }),
-    getPublicProducts({ is_trending: true, page_size: 4 }),
-    getPublicProducts({ is_bestseller: true, page_size: 4 }),
-    getPublicProducts({ is_featured: true, page_size: 4 }),
-    getPublicProducts({ on_offer: true, page_size: 4 }),
-    getPublicOffers(),
-  ]);
+    new_arrivals: newArrivalsList,
+    trending: trendingList,
+    bestsellers: bestsellersList,
+    featured: featuredList,
+    on_offer: onOfferList,
+  } = await getPublicHomeData();
 
   const whatsappUrl = buildWhatsAppContactUrl(settings.whatsapp_number);
   const activeOffer = offers[0];
@@ -60,9 +46,6 @@ export default async function HomePage() {
                 </h2>
               </div>
               <div className="flex gap-6 text-xs uppercase tracking-[0.2em]">
-                <Link href="/women" className="hover:text-[#B8B1A5] transition">
-                  Women
-                </Link>
                 <Link href="/men" className="hover:text-[#B8B1A5] transition">
                   Men
                 </Link>
@@ -107,7 +90,7 @@ export default async function HomePage() {
       <ProductGridSection
         eyebrow="Just Landed"
         title="New Arrivals"
-        products={newArrivals.results}
+        products={newArrivalsList}
         viewAllHref="/new-arrivals"
         currency={settings.currency}
         bgIvory
@@ -117,13 +100,13 @@ export default async function HomePage() {
       <ProductGridSection
         eyebrow="Editorial Selection"
         title="Trending Now"
-        products={trending.results}
+        products={trendingList}
         viewAllHref="/search"
         currency={settings.currency}
       />
 
       {/* Special Offers Banner + Products */}
-      {(activeOffer || onOffer.results.length > 0) && (
+      {(activeOffer || onOfferList.length > 0) && (
         <section className="bg-[#171717] text-white py-16 md:py-24">
           <div className="max-w-[1440px] mx-auto px-4 sm:px-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
@@ -148,9 +131,9 @@ export default async function HomePage() {
               </Link>
             </div>
 
-            {onOffer.results.length > 0 && (
+            {onOfferList.length > 0 && (
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-                {onOffer.results.map((p) => (
+                {onOfferList.map((p) => (
                   <Link
                     key={p.id}
                     href={`/products/${p.slug}`}
@@ -190,8 +173,8 @@ export default async function HomePage() {
       <ProductGridSection
         eyebrow="House Icons"
         title="Bestselling Collections"
-        products={bestsellers.results}
-        viewAllHref="/women"
+        products={bestsellersList}
+        viewAllHref="/men"
         currency={settings.currency}
       />
 
@@ -199,7 +182,7 @@ export default async function HomePage() {
       <ProductGridSection
         eyebrow="Atelier Highlights"
         title="Featured Pieces"
-        products={featured.results}
+        products={featuredList}
         viewAllHref="/men"
         currency={settings.currency}
         bgIvory

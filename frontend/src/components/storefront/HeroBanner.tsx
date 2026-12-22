@@ -17,18 +17,12 @@ export function HeroBanner({ banners }: { banners: Banner[] }) {
             Minimalist Luxury, Tailored for Now.
           </h1>
           <p className="text-sm sm:text-base text-[#171717]/70 max-w-lg mx-auto leading-relaxed">
-            Explore our men&apos;s and women&apos;s collections. Order seamlessly through our WhatsApp personal concierge.
+            Explore our men&apos;s collection. Order seamlessly through our WhatsApp personal concierge.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
             <Link
-              href="/women"
-              className="bg-[#171717] text-white px-8 py-3.5 text-xs uppercase tracking-[0.22em] hover:bg-[#171717]/85 transition"
-            >
-              Shop Women
-            </Link>
-            <Link
               href="/men"
-              className="border border-[#171717] text-[#171717] px-8 py-3.5 text-xs uppercase tracking-[0.22em] hover:bg-[#171717] hover:text-white transition"
+              className="bg-[#171717] text-white px-8 py-3.5 text-xs uppercase tracking-[0.22em] hover:bg-[#171717]/85 transition"
             >
               Shop Men
             </Link>

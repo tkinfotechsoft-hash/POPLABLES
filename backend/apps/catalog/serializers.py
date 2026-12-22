@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from rest_framework import serializers
 
@@ -181,23 +182,34 @@ class ProductWriteSerializer(serializers.ModelSerializer):
         product.variants.all().delete()
         if not variants_data:
             return
-        objs = [
-            ProductVariant(
-                product=product,
-                size=v["size"],
-                colour=v["colour"],
-                colour_hex=v.get("colour_hex", "#171717"),
-                is_available=v.get("is_available", True),
+        seen = set()
+        objs = []
+        for v in variants_data:
+            size = v["size"].strip()
+            colour = v["colour"].strip()
+            key = (size.lower(), colour.lower())
+            if key in seen:
+                continue
+            seen.add(key)
+            objs.append(
+                ProductVariant(
+                    product=product,
+                    size=size,
+                    colour=colour,
+                    colour_hex=v.get("colour_hex", "#171717"),
+                    is_available=v.get("is_available", True),
+                )
             )
-            for v in variants_data
-        ]
         ProductVariant.objects.bulk_create(objs)
 
     @transaction.atomic
     def create(self, validated_data):
         images_data = validated_data.pop("images", [])
         variants_data = validated_data.pop("variants", [])
-        product = Product.objects.create(**validated_data)
+        try:
+            product = Product.objects.create(**validated_data)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(exc.message_dict if hasattr(exc, "message_dict") else exc.messages)
         self._sync_images(product, images_data)
         self._sync_variants(product, variants_data)
         return product
@@ -208,7 +220,10 @@ class ProductWriteSerializer(serializers.ModelSerializer):
         variants_data = validated_data.pop("variants", None)
         for attr, value in validated_data.items():
             setattr(instance, attr, value)
-        instance.save()
+        try:
+            instance.save()
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(exc.message_dict if hasattr(exc, "message_dict") else exc.messages)
         if images_data is not None:
             self._sync_images(instance, images_data)
         if variants_data is not None:

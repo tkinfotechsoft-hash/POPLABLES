@@ -3,11 +3,13 @@
 import { useEffect, useState } from "react";
 import { Save } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { useAdminToast } from "@/components/admin/AdminToast";
 import { CloudinaryImageUploader } from "@/components/admin/CloudinaryImageUploader";
 import { adminRequest } from "@/lib/api";
 import type { ProductImage, StoreSettings } from "@/lib/types";
 
 export default function AdminStoreSettingsPage() {
+  const toast = useAdminToast();
   const [settings, setSettings] = useState<StoreSettings | null>(null);
   const [logoImg, setLogoImg] = useState<ProductImage[]>([]);
   const [saving, setSaving] = useState(false);
@@ -50,8 +52,11 @@ export default function AdminStoreSettingsPage() {
       });
       setSettings(updated);
       setSavedMsg("Store settings updated successfully.");
+      toast.success("Store settings saved.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save settings");
+      const msg = err instanceof Error ? err.message : "Failed to save settings";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }

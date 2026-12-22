@@ -85,6 +85,18 @@ class CheckoutPrepareSerializer(serializers.Serializer):
         return cleaned
 
 
+class AdminEnquiryCreateSerializer(CheckoutPrepareSerializer):
+    status = serializers.ChoiceField(
+        choices=WhatsAppEnquiry.STATUS_CHOICES,
+        required=False,
+        default=WhatsAppEnquiry.STATUS_CONFIRMED,
+    )
+
+
+class AdminEnquiryStatusSerializer(serializers.Serializer):
+    status = serializers.ChoiceField(choices=WhatsAppEnquiry.STATUS_CHOICES)
+
+
 class WhatsAppEnquiryItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = WhatsAppEnquiryItem

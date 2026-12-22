@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ProductCard } from "@/components/storefront/ProductCard";
 import { StorefrontShell } from "@/components/storefront/StorefrontShell";
@@ -29,14 +30,30 @@ export default async function MensCollectionPage() {
             Men&apos;s Collection
           </h1>
           {categories.length > 0 && (
-            <div className="flex flex-wrap gap-2.5 pt-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6 pt-6">
               {categories.map((cat) => (
                 <Link
                   key={cat.id}
                   href={`/category/${cat.slug}`}
-                  className="border border-[#171717]/20 bg-white px-4 py-2 text-xs uppercase tracking-[0.18em] hover:border-[#171717] hover:bg-[#171717] hover:text-white transition"
+                  className="group relative aspect-[3/4] bg-white overflow-hidden block"
                 >
-                  {cat.name}
+                  {cat.image_url ? (
+                    <Image
+                      src={cat.image_url}
+                      alt={cat.name}
+                      fill
+                      sizes="(max-width: 640px) 50vw, 25vw"
+                      className="object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-[#E9E5DD]" />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
+                  <div className="absolute bottom-5 left-5 right-5 text-white">
+                    <h2 className="font-serif text-xl md:text-2xl font-normal">
+                      {cat.name}
+                    </h2>
+                  </div>
                 </Link>
               ))}
             </div>

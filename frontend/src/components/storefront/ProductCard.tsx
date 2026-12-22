@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Heart, ShoppingBag } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Check, Heart, ShoppingBag } from "lucide-react";
 import type { Product } from "@/lib/types";
 import { cn, formatPrice } from "@/lib/utils";
 import { useCart } from "./CartProvider";
@@ -17,7 +18,9 @@ export function ProductCard({
   product: Product;
   currency?: string;
 }) {
+  const router = useRouter();
   const [wishlisted, setWishlisted] = useState(false);
+  const [justAdded, setJustAdded] = useState(false);
   const { addItem } = useCart();
 
   useEffect(() => {
@@ -48,92 +51,185 @@ export function ProductCard({
     }
   };
 
-  const imgUrl = product.primary_image?.image_url || product.images?.[0]?.image_url;
+  const primaryUrl = product.primary_image?.image_url || product.images?.[0]?.image_url || "";
+  const secondaryImg = product.images?.find((img) => img.image_url !== primaryUrl);
   const hasDiscount = product.offer_price !== null && product.discount_percentage > 0;
+  const sizes = product.available_sizes || [];
+
+  const handleQuickAdd = (e: React.MouseEvent, chosenSize?: string) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!product.in_stock) return;
+    addItem({
+      productId: product.id,
+      name: product.name,
+      sku: product.sku,
+      slug: product.slug,
+      imageUrl: primaryUrl,
+      size: chosenSize || sizes[0] || "Standard",
+      colour: product.available_colours?.[0]?.colour || "Default",
+      quantity: 1,
+      regularPrice: product.regular_price,
+      offerPrice: product.offer_price,
+      effectivePrice: product.effective_price,
+      inStock: product.in_stock,
+    });
+    setJustAdded(true);
+    setTimeout(() => setJustAdded(false), 1200);
+  };
+
+  const handleBuyNow = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!product.in_stock) return;
+    addItem(
+      {
+        productId: product.id,
+        name: product.name,
+        sku: product.sku,
+        slug: product.slug,
+        imageUrl: primaryUrl,
+        size: sizes[0] || "Standard",
+        colour: product.available_colours?.[0]?.colour || "Default",
+        quantity: 1,
+        regularPrice: product.regular_price,
+        offerPrice: product.offer_price,
+        effectivePrice: product.effective_price,
+        inStock: product.in_stock,
+      },
+      { openDrawer: false }
+    );
+    router.push("/checkout");
+  };
 
   return (
     <article className="group flex flex-col">
-      <Link href={`/products/${product.slug}`} className="relative block aspect-[3/4] bg-[#F5F3EF] overflow-hidden">
-        {imgUrl ? (
-          <Image
-            src={imgUrl}
-            alt={product.primary_image?.alt_text || product.name}
-            fill
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-          />
+      <Link
+        href={`/products/${product.slug}`}
+        className="relative block aspect-[3/4] bg-[#F5F3EF] overflow-hidden"
+      >
+        {primaryUrl ? (
+          <>
+            <Image
+              src={primaryUrl}
+              alt={product.primary_image?.alt_text || product.name}
+              fill
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+              className={cn(
+                "object-cover transition-all duration-700 ease-out group-hover:scale-105",
+                secondaryImg && "group-hover:opacity-0"
+              )}
+            />
+            {secondaryImg && (
+              <Image
+                src={secondaryImg.image_url}
+                alt={secondaryImg.alt_text || product.name}
+                fill
+                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                className="object-cover opacity-0 scale-105 group-hover:opacity-100 group-hover:scale-100 transition-all duration-700 ease-out"
+              />
+            )}
+          </>
         ) : (
           <div className="w-full h-full flex items-center justify-center text-[11px] uppercase tracking-[0.2em] text-[#B8B1A5]">
             No Image
           </div>
         )}
 
-        {/* Badges */}
-        <div className="absolute top-3 left-3 flex flex-col gap-1.5">
+        {/* Top-left editorial badges */}
+        <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
+          {!product.in_stock && (
+            <span className="bg-[#171717]/85 text-white text-[9px] tracking-[0.2em] uppercase px-2.5 py-1">
+              Sold Out
+            </span>
+          )}
           {hasDiscount && (
-            <span className="bg-[#171717] text-white text-[10px] tracking-[0.18em] uppercase px-2.5 py-1">
+            <span className="bg-[#171717] text-white text-[9px] tracking-[0.2em] uppercase px-2.5 py-1">
               -{product.discount_percentage}%
             </span>
           )}
           {product.is_new_arrival && (
-            <span className="bg-white/95 text-[#171717] text-[10px] tracking-[0.18em] uppercase px-2.5 py-1">
+            <span className="bg-white/90 backdrop-blur-sm text-[#171717] text-[9px] tracking-[0.2em] uppercase px-2.5 py-1">
               New
             </span>
           )}
         </div>
 
-        {/* Wishlist button */}
+        {/* Top-right wishlist */}
         <button
           type="button"
           onClick={toggleWishlist}
           aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
-          className="absolute top-3 right-3 p-2 bg-white/90 hover:bg-white transition text-[#171717]"
+          className="absolute top-3 right-3 z-10 p-2 bg-white/85 backdrop-blur-sm hover:bg-white transition text-[#171717]"
         >
           <Heart className={cn("w-3.5 h-3.5", wishlisted && "fill-[#171717]")} />
         </button>
 
-        {/* Quick action bar */}
-        <div className="hidden md:flex absolute inset-x-0 bottom-0 bg-white/95 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 border-t border-[#171717]/10">
+        {/* Mobile 1-tap Add to Bag */}
+        {product.in_stock && (
           <button
             type="button"
-            disabled={!product.in_stock}
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              addItem({
-                productId: product.id,
-                name: product.name,
-                sku: product.sku,
-                slug: product.slug,
-                imageUrl: imgUrl || "",
-                size: product.available_sizes?.[0] || "Standard",
-                colour: product.available_colours?.[0]?.colour || "Default",
-                quantity: 1,
-                regularPrice: product.regular_price,
-                offerPrice: product.offer_price,
-                effectivePrice: product.effective_price,
-                inStock: product.in_stock,
-              });
-            }}
-            className="w-full py-2.5 px-3 flex items-center justify-center gap-2 text-[10px] uppercase tracking-[0.22em] text-[#171717] hover:bg-[#171717] hover:text-white disabled:opacity-45 disabled:cursor-not-allowed transition"
+            onClick={(e) => handleQuickAdd(e)}
+            aria-label="Add to bag"
+            className="md:hidden absolute bottom-2.5 right-2.5 z-10 p-2.5 bg-white/95 backdrop-blur-sm text-[#171717] shadow-sm active:scale-95 transition"
           >
-            <ShoppingBag className="w-3 h-3" />
-            <span>{product.in_stock ? "Add to Bag" : "Out of Stock"}</span>
+            {justAdded ? <Check className="w-3.5 h-3.5" /> : <ShoppingBag className="w-3.5 h-3.5" />}
           </button>
+        )}
+
+        {/* Desktop Hover Quick-Add / Quick-Size Bar */}
+        <div className="hidden md:block absolute inset-x-0 bottom-0 z-10 bg-white/95 backdrop-blur-md border-t border-[#171717]/10 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+          {!product.in_stock ? (
+            <div className="py-2.5 text-center text-[10px] uppercase tracking-[0.22em] text-[#B8B1A5]">
+              Currently Unavailable
+            </div>
+          ) : sizes.length > 0 ? (
+            <div className="px-3 py-2.5 space-y-1.5">
+              <p className="text-[9px] uppercase tracking-[0.22em] text-[#171717]/55 text-center">
+                {justAdded ? "Added to Bag" : "Quick Add Size"}
+              </p>
+              <div className="flex items-center justify-center flex-wrap gap-1">
+                {sizes.slice(0, 6).map((sz) => (
+                  <button
+                    key={sz}
+                    type="button"
+                    onClick={(e) => handleQuickAdd(e, sz)}
+                    className="min-w-[28px] px-2 py-1 text-[10px] uppercase tracking-wider text-[#171717] hover:bg-[#171717] hover:text-white transition"
+                  >
+                    {sz}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={(e) => handleQuickAdd(e)}
+              className="w-full py-2.5 px-3 flex items-center justify-center gap-2 text-[10px] uppercase tracking-[0.22em] text-[#171717] hover:bg-[#171717] hover:text-white transition"
+            >
+              {justAdded ? <Check className="w-3 h-3" /> : <ShoppingBag className="w-3 h-3" />}
+              <span>{justAdded ? "Added" : "Add to Bag"}</span>
+            </button>
+          )}
         </div>
       </Link>
 
-      <div className="pt-3.5 space-y-1.5">
-        <div className="flex items-start justify-between gap-2">
-          <Link
-            href={`/products/${product.slug}`}
-            className="text-xs sm:text-sm font-normal tracking-wide text-[#171717] hover:opacity-70 transition line-clamp-1"
-          >
-            {product.name}
-          </Link>
-        </div>
+      {/* Editorial Product Meta */}
+      <div className="pt-3.5 space-y-1">
+        {product.category_name && (
+          <p className="text-[10px] uppercase tracking-[0.2em] text-[#B8B1A5]">
+            {product.category_name}
+          </p>
+        )}
 
-        <div className="flex items-center gap-2 text-xs sm:text-sm">
+        <Link
+          href={`/products/${product.slug}`}
+          className="block text-xs sm:text-sm font-normal tracking-wide text-[#171717] hover:opacity-65 transition line-clamp-1"
+        >
+          {product.name}
+        </Link>
+
+        <div className="flex items-baseline gap-2 pt-0.5 text-xs sm:text-sm">
           <span className="font-medium text-[#171717]">
             {formatPrice(product.effective_price, currency)}
           </span>
@@ -145,17 +241,42 @@ export function ProductCard({
         </div>
 
         {product.available_colours && product.available_colours.length > 0 && (
-          <div className="flex items-center gap-1.5 pt-1">
+          <div className="flex items-center gap-1.5 pt-1.5">
             {product.available_colours.slice(0, 5).map((c) => (
               <span
                 key={c.colour}
                 title={c.colour}
-                className="w-3 h-3 rounded-full border border-[#171717]/20"
+                className="w-3 h-3 rounded-full border border-[#171717]/20 ring-1 ring-transparent hover:ring-[#171717]/40 transition"
                 style={{ backgroundColor: c.colour_hex || "#171717" }}
               />
             ))}
+            {product.available_colours.length > 5 && (
+              <span className="text-[10px] text-[#B8B1A5]">
+                +{product.available_colours.length - 5}
+              </span>
+            )}
           </div>
         )}
+
+        {/* Add to Cart & Buy Now Buttons */}
+        <div className="grid grid-cols-2 gap-2 pt-3">
+          <button
+            type="button"
+            disabled={!product.in_stock}
+            onClick={(e) => handleQuickAdd(e)}
+            className="border border-[#171717] py-2 px-2 text-[10px] uppercase tracking-[0.14em] text-[#171717] hover:bg-[#F5F3EF] disabled:opacity-40 disabled:cursor-not-allowed transition truncate"
+          >
+            {justAdded ? "Added" : "Add to Cart"}
+          </button>
+          <button
+            type="button"
+            disabled={!product.in_stock}
+            onClick={handleBuyNow}
+            className="bg-[#171717] text-white py-2 px-2 text-[10px] uppercase tracking-[0.14em] hover:bg-[#171717]/85 disabled:opacity-40 disabled:cursor-not-allowed transition truncate"
+          >
+            {product.in_stock ? "Buy Now" : "Sold Out"}
+          </button>
+        </div>
       </div>
     </article>
   );

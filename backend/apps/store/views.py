@@ -2,15 +2,24 @@ from datetime import datetime
 from decimal import Decimal
 import secrets
 
+from django.core.cache import cache
 from django.db import transaction
+from django.db.models import Count, Q
+from django.utils import timezone
 from rest_framework import generics, permissions, status
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.catalog.models import Product
+from apps.catalog.models import Category, Product
+from apps.catalog.serializers import CategorySerializer, ProductListSerializer
+from apps.marketing.models import Banner, Offer
+from apps.marketing.serializers import BannerSerializer, OfferSerializer
+from .cache_utils import invalidate_public_cache
 from .models import StoreSettings, WhatsAppEnquiry, WhatsAppEnquiryItem
 from .serializers import (
+    AdminEnquiryCreateSerializer,
+    AdminEnquiryStatusSerializer,
     CartValidateSerializer,
     CheckoutPrepareSerializer,
     StoreSettingsSerializer,
@@ -75,8 +84,68 @@ class PublicStoreSettingsView(APIView):
     permission_classes = [permissions.AllowAny]
 
     def get(self, request):
+        cached = cache.get("public_settings")
+        if cached is not None:
+            return Response(cached)
         settings_obj = StoreSettings.get_solo()
-        return Response(StoreSettingsSerializer(settings_obj).data)
+        data = StoreSettingsSerializer(settings_obj).data
+        cache.set("public_settings", data, 60)
+        return Response(data)
+
+
+class PublicHomeAggregateView(APIView):
+    """Single-round-trip homepage payload cached in memory for fast Supabase storefronts."""
+
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request):
+        cached = cache.get("public_home_v1")
+        if cached is not None:
+            return Response(cached)
+
+        settings_data = StoreSettingsSerializer(StoreSettings.get_solo()).data
+        banners_data = BannerSerializer(
+            Banner.objects.filter(is_visible=True).order_by("display_order", "-created_at"),
+            many=True,
+        ).data
+        categories_data = CategorySerializer(
+            Category.objects.filter(is_active=True)
+            .annotate(published_product_count=Count("products", filter=Q(products__is_published=True)))
+            .order_by("display_order", "name"),
+            many=True,
+        ).data
+
+        now = timezone.now()
+        offers_data = OfferSerializer(
+            Offer.objects.filter(is_active=True, start_date__lte=now, end_date__gte=now)
+            .prefetch_related("products__images", "products__variants", "products__category")
+            .order_by("-created_at"),
+            many=True,
+        ).data
+
+        base_products = (
+            Product.objects.filter(is_published=True, category__is_active=True)
+            .select_related("category")
+            .prefetch_related("images", "variants")
+            .order_by("-created_at")
+        )
+
+        payload = {
+            "settings": settings_data,
+            "banners": banners_data,
+            "categories": categories_data,
+            "offers": offers_data,
+            "new_arrivals": ProductListSerializer(base_products.filter(is_new_arrival=True)[:8], many=True).data,
+            "trending": ProductListSerializer(base_products.filter(is_trending=True)[:4], many=True).data,
+            "bestsellers": ProductListSerializer(base_products.filter(is_bestseller=True)[:4], many=True).data,
+            "featured": ProductListSerializer(base_products.filter(is_featured=True)[:4], many=True).data,
+            "on_offer": ProductListSerializer(
+                base_products.filter(offer_price__isnull=False, discount_percentage__gt=0)[:4],
+                many=True,
+            ).data,
+        }
+        cache.set("public_home_v1", payload, 60)
+        return Response(payload)
 
 
 class PublicCartValidateView(APIView):
@@ -229,12 +298,104 @@ class AdminStoreSettingsView(APIView):
         serializer = StoreSettingsSerializer(settings_obj, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         serializer.save()
+        invalidate_public_cache()
         return Response(serializer.data)
 
 
-class AdminEnquiryListView(generics.ListAPIView):
-    """Admin view of pending WhatsApp checkout enquiries (not confirmed orders)."""
+class AdminEnquiryListView(generics.ListCreateAPIView):
+    """Admin view to list WhatsApp enquiries and create manual orders."""
 
     permission_classes = [permissions.IsAdminUser]
-    serializer_class = WhatsAppEnquirySerializer
     queryset = WhatsAppEnquiry.objects.prefetch_related("items").order_by("-created_at")
+
+    def get_serializer_class(self):
+        if self.request.method == "POST":
+            return AdminEnquiryCreateSerializer
+        return WhatsAppEnquirySerializer
+
+    @transaction.atomic
+    def create(self, request, *args, **kwargs):
+        serializer = AdminEnquiryCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        resolved_items, subtotal = _resolve_authoritative_items(data["items"])
+        settings_obj = StoreSettings.get_solo()
+
+        date_part = datetime.utcnow().strftime("%Y%m%d")
+        rand_part = secrets.token_hex(2).upper()
+        order_reference = f"PL-{date_part}-{rand_part}"
+
+        enquiry = WhatsAppEnquiry.objects.create(
+            order_reference=order_reference,
+            full_name=data["full_name"],
+            mobile_number=data["mobile_number"],
+            alternate_phone=data.get("alternate_phone", ""),
+            address=data["address"].strip(),
+            city=data["city"].strip(),
+            state=data["state"].strip(),
+            pin_code=data["pin_code"],
+            delivery_instructions=data.get("delivery_instructions", "").strip(),
+            subtotal=subtotal,
+            total=subtotal,
+            currency=settings_obj.currency,
+            status=data.get("status", WhatsAppEnquiry.STATUS_CONFIRMED),
+        )
+
+        WhatsAppEnquiryItem.objects.bulk_create(
+            [
+                WhatsAppEnquiryItem(
+                    enquiry=enquiry,
+                    product_id=item["product_id"],
+                    product_name=item["product_name"],
+                    sku=item["sku"],
+                    slug=item["slug"],
+                    size=item["size"],
+                    colour=item["colour"],
+                    quantity=item["quantity"],
+                    unit_price=Decimal(item["unit_price"]),
+                    line_total=Decimal(item["line_total"]),
+                )
+                for item in resolved_items
+            ]
+        )
+
+        return Response(
+            WhatsAppEnquirySerializer(enquiry).data,
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class AdminEnquiryDetailView(APIView):
+    """Update enquiry status across the order process, auto-deleting if marked as fake."""
+
+    permission_classes = [permissions.IsAdminUser]
+
+    def patch(self, request, pk):
+        try:
+            enquiry = WhatsAppEnquiry.objects.prefetch_related("items").get(pk=pk)
+        except WhatsAppEnquiry.DoesNotExist:
+            return Response({"detail": "Enquiry not found."}, status=status.HTTP_404_NOT_FOUND)
+
+        serializer = AdminEnquiryStatusSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        new_status = serializer.validated_data["status"]
+
+        if new_status == WhatsAppEnquiry.STATUS_FAKE:
+            enquiry.delete()
+            return Response(
+                {"deleted": True, "detail": "Fake enquiry deleted automatically."},
+                status=status.HTTP_200_OK,
+            )
+
+        enquiry.status = new_status
+        enquiry.save(update_fields=["status"])
+        return Response(WhatsAppEnquirySerializer(enquiry).data, status=status.HTTP_200_OK)
+
+    def delete(self, request, pk):
+        try:
+            enquiry = WhatsAppEnquiry.objects.get(pk=pk)
+        except WhatsAppEnquiry.DoesNotExist:
+            return Response({"detail": "Enquiry not found."}, status=status.HTTP_404_NOT_FOUND)
+        enquiry.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)

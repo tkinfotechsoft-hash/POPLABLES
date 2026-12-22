@@ -3,9 +3,9 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Check, MessageCircle, Minus, Plus, ShieldCheck, ShoppingBag } from "lucide-react";
+import { Check, Minus, Plus, ShieldCheck, ShoppingBag } from "lucide-react";
 import type { Product, StoreSettings } from "@/lib/types";
-import { buildWhatsAppProductOrderUrl, cn, formatPrice } from "@/lib/utils";
+import { cn, formatPrice } from "@/lib/utils";
 import { useCart } from "./CartProvider";
 
 export function ProductGalleryAndOrder({
@@ -68,25 +68,6 @@ export function ProductGalleryAndOrder({
     });
   };
 
-  const handleOrderWhatsApp = () => {
-    const productUrl =
-      typeof window !== "undefined"
-        ? window.location.href
-        : `${process.env.NEXT_PUBLIC_SITE_URL || "https://poplabels.vercel.app"}/products/${product.slug}`;
-
-    const waUrl = buildWhatsAppProductOrderUrl({
-      whatsappNumber: settings.whatsapp_number,
-      productName: product.name,
-      sku: product.sku,
-      price: formattedEffectivePrice,
-      size: selectedSize,
-      colour: selectedColour,
-      quantity,
-      productUrl,
-    });
-    window.open(waUrl, "_blank", "noopener,noreferrer");
-  };
-
   const activeImg = orderedImages[activeImageIdx];
 
   return (
@@ -108,7 +89,7 @@ export function ProductGalleryAndOrder({
         <span className="text-[#171717]">{product.name}</span>
       </nav>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 animate-editorial">
         {/* Left: Image Gallery */}
         <div className="lg:col-span-7 flex flex-col-reverse md:flex-row gap-4">
           {orderedImages.length > 1 && (
@@ -284,7 +265,7 @@ export function ProductGalleryAndOrder({
             </div>
           </div>
 
-          {/* Add to Bag & WhatsApp Order Buttons */}
+          {/* Add to Cart Button */}
           <div className="pt-2 space-y-3">
             <button
               type="button"
@@ -296,15 +277,6 @@ export function ProductGalleryAndOrder({
               <span>{product.in_stock ? "Add to Cart" : "Currently Unavailable"}</span>
             </button>
 
-            <button
-              type="button"
-              disabled={!product.in_stock}
-              onClick={handleOrderWhatsApp}
-              className="w-full flex items-center justify-center gap-3 border border-[#171717] text-[#171717] py-3.5 px-6 text-xs uppercase tracking-[0.22em] hover:bg-[#F5F3EF] disabled:opacity-40 disabled:cursor-not-allowed transition"
-            >
-              <MessageCircle className="w-4 h-4" />
-              <span>Order Single Item on WhatsApp</span>
-            </button>
             <p className="text-[11px] text-[#171717]/60 text-center flex items-center justify-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5" />
               Direct concierge confirmation • No online payment required

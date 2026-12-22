@@ -23,12 +23,12 @@ export function CartDrawer({ currency = "INR" }: { currency?: string }) {
     <div className="fixed inset-0 z-50 flex justify-end">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/45 backdrop-blur-[1px]"
+        className="fixed inset-0 bg-black/45 backdrop-blur-[1px] animate-fade"
         onClick={closeDrawer}
       />
 
       {/* Drawer */}
-      <aside className="relative z-10 w-full max-w-md bg-white h-full flex flex-col shadow-2xl">
+      <aside className="relative z-10 w-full max-w-md bg-white h-full flex flex-col shadow-2xl animate-drawer">
         <div className="px-6 h-16 border-b border-[#171717]/10 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <ShoppingBag className="w-4 h-4" />
@@ -57,7 +57,7 @@ export function CartDrawer({ currency = "INR" }: { currency?: string }) {
                 </p>
               </div>
               <Link
-                href="/women"
+                href="/men"
                 onClick={closeDrawer}
                 className="bg-[#171717] text-white px-6 py-3 text-[11px] uppercase tracking-[0.2em]"
               >
