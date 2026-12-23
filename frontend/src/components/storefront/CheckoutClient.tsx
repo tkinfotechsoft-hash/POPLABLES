@@ -70,6 +70,37 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
     }
   }, [hydrated]);
 
+  const validateSingleField = (field: string, value: string): string => {
+    switch (field) {
+      case "full_name":
+        return value.trim().length < 2 ? "Full name must be at least 2 characters." : "";
+      case "mobile_number":
+        return validateIndianMobile(value) || "";
+      case "alternate_phone":
+        return value.trim() ? validateIndianMobile(value) || "" : "";
+      case "address":
+        return value.trim().length < 6 ? "Please enter a complete delivery address." : "";
+      case "city":
+        return value.trim().length < 2 ? "City is required." : "";
+      case "state":
+        return !value.trim() ? "Please select a state." : "";
+      case "pin_code":
+        return validatePinCode(value) || "";
+      default:
+        return "";
+    }
+  };
+
+  const handleFieldBlur = (field: string, value: string) => {
+    const err = validateSingleField(field, value);
+    setFieldErrors((prev) => {
+      const next = { ...prev };
+      if (err) next[field] = err;
+      else delete next[field];
+      return next;
+    });
+  };
+
   const validateForm = () => {
     const errors: Record<string, string> = {};
     if (fullName.trim().length < 2) errors.full_name = "Full name is required.";
@@ -301,10 +332,15 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
                   Full Name *
                 </label>
                 <input
+                  required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Aarav Sharma"
-                  className="w-full border border-[#030B18]/25 px-3.5 py-2.5 text-sm text-[#030B18] focus:outline-none focus:border-[#030B18]"
+                  onBlur={(e) => handleFieldBlur("full_name", e.target.value)}
+                  placeholder="Enter your full name"
+                  aria-invalid={Boolean(fieldErrors.full_name)}
+                  className={`w-full border px-3.5 py-2.5 text-sm text-[#030B18] focus:outline-none ${
+                    fieldErrors.full_name ? "border-[#FE0032]" : "border-[#030B18]/25 focus:border-[#030B18]"
+                  }`}
                 />
                 {fieldErrors.full_name && (
                   <p className="text-xs text-[#FE0032] mt-1">{fieldErrors.full_name}</p>
@@ -316,11 +352,18 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
                   Mobile Number *
                 </label>
                 <input
+                  required
                   type="tel"
+                  inputMode="numeric"
+                  maxLength={13}
                   value={mobileNumber}
                   onChange={(e) => setMobileNumber(e.target.value)}
-                  placeholder="9876543210"
-                  className="w-full border border-[#030B18]/25 px-3.5 py-2.5 text-sm text-[#030B18] focus:outline-none focus:border-[#030B18]"
+                  onBlur={(e) => handleFieldBlur("mobile_number", e.target.value)}
+                  placeholder="10-digit mobile number"
+                  aria-invalid={Boolean(fieldErrors.mobile_number)}
+                  className={`w-full border px-3.5 py-2.5 text-sm text-[#030B18] focus:outline-none ${
+                    fieldErrors.mobile_number ? "border-[#FE0032]" : "border-[#030B18]/25 focus:border-[#030B18]"
+                  }`}
                 />
                 {fieldErrors.mobile_number && (
                   <p className="text-xs text-[#FE0032] mt-1">{fieldErrors.mobile_number}</p>
@@ -333,10 +376,16 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
                 </label>
                 <input
                   type="tel"
+                  inputMode="numeric"
+                  maxLength={13}
                   value={alternatePhone}
                   onChange={(e) => setAlternatePhone(e.target.value)}
-                  placeholder="Optional"
-                  className="w-full border border-[#030B18]/25 px-3.5 py-2.5 text-sm text-[#030B18] focus:outline-none focus:border-[#030B18]"
+                  onBlur={(e) => handleFieldBlur("alternate_phone", e.target.value)}
+                  placeholder="Optional 10-digit number"
+                  aria-invalid={Boolean(fieldErrors.alternate_phone)}
+                  className={`w-full border px-3.5 py-2.5 text-sm text-[#030B18] focus:outline-none ${
+                    fieldErrors.alternate_phone ? "border-[#FE0032]" : "border-[#030B18]/25 focus:border-[#030B18]"
+                  }`}
                 />
                 {fieldErrors.alternate_phone && (
                   <p className="text-xs text-[#FE0032] mt-1">{fieldErrors.alternate_phone}</p>
@@ -348,11 +397,16 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
                   Complete Delivery Address *
                 </label>
                 <textarea
+                  required
                   rows={3}
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
+                  onBlur={(e) => handleFieldBlur("address", e.target.value)}
                   placeholder="House/Flat No., Building, Street, Landmark"
-                  className="w-full border border-[#030B18]/25 px-3.5 py-2.5 text-sm text-[#030B18] focus:outline-none focus:border-[#030B18]"
+                  aria-invalid={Boolean(fieldErrors.address)}
+                  className={`w-full border px-3.5 py-2.5 text-sm text-[#030B18] focus:outline-none ${
+                    fieldErrors.address ? "border-[#FE0032]" : "border-[#030B18]/25 focus:border-[#030B18]"
+                  }`}
                 />
                 {fieldErrors.address && (
                   <p className="text-xs text-[#FE0032] mt-1">{fieldErrors.address}</p>
@@ -364,10 +418,15 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
                   City *
                 </label>
                 <input
+                  required
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  placeholder="Mumbai"
-                  className="w-full border border-[#030B18]/25 px-3.5 py-2.5 text-sm text-[#030B18] focus:outline-none focus:border-[#030B18]"
+                  onBlur={(e) => handleFieldBlur("city", e.target.value)}
+                  placeholder="Enter city"
+                  aria-invalid={Boolean(fieldErrors.city)}
+                  className={`w-full border px-3.5 py-2.5 text-sm text-[#030B18] focus:outline-none ${
+                    fieldErrors.city ? "border-[#FE0032]" : "border-[#030B18]/25 focus:border-[#030B18]"
+                  }`}
                 />
                 {fieldErrors.city && (
                   <p className="text-xs text-[#FE0032] mt-1">{fieldErrors.city}</p>
@@ -379,9 +438,16 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
                   State *
                 </label>
                 <select
+                  required
                   value={state}
-                  onChange={(e) => setState(e.target.value)}
-                  className="w-full border border-[#030B18]/25 px-3.5 py-2.5 text-sm bg-white text-[#030B18] focus:outline-none focus:border-[#030B18]"
+                  onChange={(e) => {
+                    setState(e.target.value);
+                    handleFieldBlur("state", e.target.value);
+                  }}
+                  aria-invalid={Boolean(fieldErrors.state)}
+                  className={`w-full border px-3.5 py-2.5 text-sm bg-white text-[#030B18] focus:outline-none ${
+                    fieldErrors.state ? "border-[#FE0032]" : "border-[#030B18]/25 focus:border-[#030B18]"
+                  }`}
                 >
                   <option value="">Select State</option>
                   {INDIAN_STATES.map((s) => (
@@ -400,11 +466,17 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
                   PIN Code *
                 </label>
                 <input
+                  required
+                  inputMode="numeric"
                   value={pinCode}
-                  onChange={(e) => setPinCode(e.target.value)}
-                  placeholder="400001"
+                  onChange={(e) => setPinCode(e.target.value.replace(/[^\d]/g, "").slice(0, 6))}
+                  onBlur={(e) => handleFieldBlur("pin_code", e.target.value)}
+                  placeholder="6-digit PIN code"
                   maxLength={6}
-                  className="w-full border border-[#030B18]/25 px-3.5 py-2.5 text-sm text-[#030B18] focus:outline-none focus:border-[#030B18]"
+                  aria-invalid={Boolean(fieldErrors.pin_code)}
+                  className={`w-full border px-3.5 py-2.5 text-sm text-[#030B18] focus:outline-none ${
+                    fieldErrors.pin_code ? "border-[#FE0032]" : "border-[#030B18]/25 focus:border-[#030B18]"
+                  }`}
                 />
                 {fieldErrors.pin_code && (
                   <p className="text-xs text-[#FE0032] mt-1">{fieldErrors.pin_code}</p>

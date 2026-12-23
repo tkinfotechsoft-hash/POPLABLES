@@ -66,7 +66,7 @@ export default function AdminLoginPage() {
               type={isSupabaseAuthEnabled ? "email" : "text"}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="dtharunkrishna65@gmail.com"
+              placeholder="Enter your admin email"
               className="w-full bg-white border border-[#030B18]/20 px-3.5 py-2.5 text-sm text-[#030B18] focus:outline-none focus:border-[#030B18]"
             />
           </div>

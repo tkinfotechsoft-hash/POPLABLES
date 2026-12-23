@@ -117,6 +117,20 @@ export function ProductForm({ productId }: { productId?: string }) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    const reg = parseFloat(regularPrice);
+    const off = offerPrice.trim() ? parseFloat(offerPrice) : null;
+    if (Number.isNaN(reg) || reg <= 0) {
+      const msg = "Regular price must be greater than 0.";
+      setError(msg);
+      toast.error(msg);
+      return;
+    }
+    if (off !== null && (Number.isNaN(off) || off <= 0 || off >= reg)) {
+      const msg = "Offer price must be greater than 0 and lower than regular price.";
+      setError(msg);
+      toast.error(msg);
+      return;
+    }
     setSaving(true);
 
     try {

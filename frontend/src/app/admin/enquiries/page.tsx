@@ -130,6 +130,20 @@ function AdminEnquiriesContent() {
 
   const handleAddOrder = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (fullName.trim().length < 2) {
+      toast.error("Customer full name must be at least 2 characters.");
+      return;
+    }
+    const digits = mobileNumber.replace(/[^\d]/g, "");
+    const normalizedMobile = digits.length === 12 && digits.startsWith("91") ? digits.slice(2) : digits;
+    if (!/^[6-9]\d{9}$/.test(normalizedMobile)) {
+      toast.error("Enter a valid 10-digit Indian mobile number.");
+      return;
+    }
+    if (!/^[1-9][0-9]{5}$/.test(pinCode.trim())) {
+      toast.error("Enter a valid 6-digit Indian PIN code.");
+      return;
+    }
     if (orderItems.length === 0) {
       toast.error("Please add at least one product.");
       return;
@@ -355,7 +369,7 @@ function AdminEnquiriesContent() {
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Aarav Sharma"
+                  placeholder="Enter customer full name"
                   className="w-full border border-[#030B18]/20 px-3 py-2 text-sm text-[#030B18]"
                 />
               </div>
@@ -366,9 +380,12 @@ function AdminEnquiriesContent() {
                 </label>
                 <input
                   required
+                  type="tel"
+                  inputMode="numeric"
+                  maxLength={13}
                   value={mobileNumber}
                   onChange={(e) => setMobileNumber(e.target.value)}
-                  placeholder="9876543210"
+                  placeholder="10-digit mobile number"
                   className="w-full border border-[#030B18]/20 px-3 py-2 text-sm text-[#030B18]"
                 />
               </div>
@@ -424,10 +441,11 @@ function AdminEnquiriesContent() {
                 </label>
                 <input
                   required
+                  inputMode="numeric"
                   maxLength={6}
                   value={pinCode}
-                  onChange={(e) => setPinCode(e.target.value)}
-                  placeholder="400001"
+                  onChange={(e) => setPinCode(e.target.value.replace(/[^\d]/g, "").slice(0, 6))}
+                  placeholder="6-digit PIN code"
                   className="w-full border border-[#030B18]/20 px-3 py-2 text-sm text-[#030B18]"
                 />
               </div>
