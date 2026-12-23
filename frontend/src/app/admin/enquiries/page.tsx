@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Plus, Trash2, X } from "lucide-react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { MessageCircle, Plus, Trash2, X } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { useAdminToast } from "@/components/admin/AdminToast";
 import { adminRequest } from "@/lib/api";
 import type { PaginatedResponse, Product, WhatsAppEnquiry } from "@/lib/types";
-import { formatPrice } from "@/lib/utils";
+import { buildCustomerWhatsAppStatusUrl, formatPrice } from "@/lib/utils";
 
 const STATUS_OPTIONS = [
   { value: "pending_whatsapp", label: "Pending WhatsApp" },
@@ -18,8 +19,13 @@ const STATUS_OPTIONS = [
   { value: "fake", label: "Fake (Auto Delete)" },
 ];
 
-export default function AdminEnquiriesPage() {
+const ONGOING_STATUSES = new Set(["pending_whatsapp", "confirmed", "packed", "shipped"]);
+const COMPLETED_STATUSES = new Set(["delivered", "cancelled"]);
+
+function AdminEnquiriesContent() {
   const toast = useAdminToast();
+  const searchParams = useSearchParams();
+  const view = searchParams.get("view") || "";
   const [enquiries, setEnquiries] = useState<WhatsAppEnquiry[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -173,9 +179,40 @@ export default function AdminEnquiriesPage() {
     ]);
   };
 
+  const filteredEnquiries = useMemo(() => {
+    if (view === "ongoing") {
+      return enquiries.filter((e) => ONGOING_STATUSES.has(e.status));
+    }
+    if (view === "completed") {
+      return enquiries.filter((e) => COMPLETED_STATUSES.has(e.status));
+    }
+    return enquiries;
+  }, [enquiries, view]);
+
+  const pageTitle =
+    view === "ongoing"
+      ? "Ongoing Orders"
+      : view === "completed"
+        ? "Completed Orders"
+        : "WhatsApp Enquiries & Orders";
+
+  const handleSendWhatsAppStatus = (eq: WhatsAppEnquiry) => {
+    const url = buildCustomerWhatsAppStatusUrl({
+      mobileNumber: eq.mobile_number,
+      customerName: eq.full_name,
+      orderReference: eq.order_reference,
+      status: eq.status,
+      total: eq.total,
+      currency: eq.currency,
+      city: eq.city,
+      pinCode: eq.pin_code,
+    });
+    window.open(url, "_blank", "noopener,noreferrer");
+  };
+
   return (
     <AdminShell
-      title="WhatsApp Enquiries & Orders"
+      title={pageTitle}
       actions={
         <button
           type="button"
@@ -203,13 +240,13 @@ export default function AdminEnquiriesPage() {
           <p className="text-xs uppercase tracking-[0.2em] text-[#313E60]">
             Loading enquiries...
           </p>
-        ) : enquiries.length === 0 ? (
+        ) : filteredEnquiries.length === 0 ? (
           <div className="bg-white border border-[#030B18]/10 p-8 text-center text-sm text-[#313E60]">
-            No WhatsApp enquiries or orders yet.
+            No {view === "ongoing" ? "ongoing orders" : view === "completed" ? "completed orders" : "WhatsApp enquiries or orders"} yet.
           </div>
         ) : (
           <div className="space-y-4">
-            {enquiries.map((eq) => (
+            {filteredEnquiries.map((eq) => (
               <div
                 key={eq.id}
                 className="bg-white border border-[#030B18]/10 p-5 space-y-3"
@@ -222,7 +259,7 @@ export default function AdminEnquiriesPage() {
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <label className="text-[10px] uppercase tracking-[0.18em] text-[#313E60]">
                       Status
                     </label>
@@ -237,6 +274,15 @@ export default function AdminEnquiriesPage() {
                         </option>
                       ))}
                     </select>
+                    <button
+                      type="button"
+                      onClick={() => handleSendWhatsAppStatus(eq)}
+                      title="Send status update on WhatsApp"
+                      className="inline-flex items-center gap-1.5 bg-[#030B18] text-[#F5EAE4] px-3 py-1.5 text-[11px] uppercase tracking-wider hover:bg-[#FE0032] hover:text-white transition"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" />
+                      <span>Send Status</span>
+                    </button>
                   </div>
                 </div>
 
@@ -522,5 +568,13 @@ export default function AdminEnquiriesPage() {
         </div>
       )}
     </AdminShell>
+  );
+}
+
+export default function AdminEnquiriesPage() {
+  return (
+    <Suspense fallback={null}>
+      <AdminEnquiriesContent />
+    </Suspense>
   );
 }

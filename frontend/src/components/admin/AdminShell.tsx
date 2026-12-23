@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
+  ChevronDown,
   ExternalLink,
   FolderTree,
   Image as ImageIcon,
@@ -26,9 +27,110 @@ const ADMIN_NAV = [
   { href: "/admin/categories", label: "Categories", icon: FolderTree },
   { href: "/admin/banners", label: "Banners", icon: ImageIcon },
   { href: "/admin/offers", label: "Offers & Discounts", icon: Tag },
-  { href: "/admin/enquiries", label: "WhatsApp Enquiries", icon: MessageSquare },
+  {
+    href: "/admin/enquiries",
+    label: "WA Enquiries",
+    icon: MessageSquare,
+    children: [
+      { href: "/admin/enquiries", label: "All Enquiries", view: "" },
+      { href: "/admin/enquiries?view=ongoing", label: "Ongoing Orders", view: "ongoing" },
+      { href: "/admin/enquiries?view=completed", label: "Completed Orders", view: "completed" },
+    ],
+  },
   { href: "/admin/settings", label: "Store Settings", icon: Settings },
 ];
+
+function AdminNavList({ onNavigate }: { onNavigate: () => void }) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const currentView = searchParams.get("view") || "";
+  const isEnquiriesRoute = pathname.startsWith("/admin/enquiries");
+  const [enquiriesOpen, setEnquiriesOpen] = useState(isEnquiriesRoute);
+
+  useEffect(() => {
+    if (isEnquiriesRoute) setEnquiriesOpen(true);
+  }, [isEnquiriesRoute]);
+
+  return (
+    <nav className="px-3 space-y-1">
+      {ADMIN_NAV.map((item) => {
+        const Icon = item.icon;
+        const active =
+          item.href === "/admin"
+            ? pathname === "/admin"
+            : pathname.startsWith(item.href);
+
+        if (item.children) {
+          return (
+            <div key={item.href} className="space-y-1">
+              <button
+                type="button"
+                onClick={() => setEnquiriesOpen((prev) => !prev)}
+                className={cn(
+                  "w-full flex items-center justify-between gap-3 px-3 py-2.5 text-xs uppercase tracking-[0.16em] transition",
+                  active
+                    ? "bg-[#313E60] text-white font-medium border-l-2 border-[#FE0032]"
+                    : "text-[#F5EAE4]/75 hover:bg-[#313E60]/50 hover:text-white"
+                )}
+              >
+                <span className="flex items-center gap-3">
+                  <Icon className="w-4 h-4" />
+                  <span>{item.label}</span>
+                </span>
+                <ChevronDown
+                  className={cn(
+                    "w-3.5 h-3.5 transition-transform duration-200",
+                    enquiriesOpen && "rotate-180"
+                  )}
+                />
+              </button>
+
+              {enquiriesOpen && (
+                <div className="pl-7 pr-1 space-y-0.5">
+                  {item.children.map((sub) => {
+                    const subActive = isEnquiriesRoute && currentView === sub.view;
+                    return (
+                      <Link
+                        key={sub.href}
+                        href={sub.href}
+                        onClick={onNavigate}
+                        className={cn(
+                          "block px-3 py-2 text-[11px] uppercase tracking-[0.15em] transition border-l",
+                          subActive
+                            ? "border-[#FE0032] text-white bg-[#313E60]/60 font-medium"
+                            : "border-white/10 text-[#F5EAE4]/70 hover:text-white hover:border-[#FE0032]/60"
+                        )}
+                      >
+                        {sub.label}
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          );
+        }
+
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            onClick={onNavigate}
+            className={cn(
+              "flex items-center gap-3 px-3 py-2.5 text-xs uppercase tracking-[0.16em] transition",
+              active
+                ? "bg-[#313E60] text-white font-medium border-l-2 border-[#FE0032]"
+                : "text-[#F5EAE4]/75 hover:bg-[#313E60]/50 hover:text-white"
+            )}
+          >
+            <Icon className="w-4 h-4" />
+            <span>{item.label}</span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
 
 export function AdminShell({
   title,
@@ -39,7 +141,6 @@ export function AdminShell({
   actions?: React.ReactNode;
   children: React.ReactNode;
 }) {
-  const pathname = usePathname();
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -104,32 +205,9 @@ export function AdminShell({
             Admin Studio
           </p>
 
-          <nav className="px-3 space-y-1">
-            {ADMIN_NAV.map((item) => {
-              const Icon = item.icon;
-              const active =
-                item.href === "/admin"
-                  ? pathname === "/admin"
-                  : pathname.startsWith(item.href);
-
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setSidebarOpen(false)}
-                  className={cn(
-                    "flex items-center gap-3 px-3 py-2.5 text-xs uppercase tracking-[0.16em] transition",
-                    active
-                      ? "bg-[#313E60] text-white font-medium border-l-2 border-[#FE0032]"
-                      : "text-[#F5EAE4]/75 hover:bg-[#313E60]/50 hover:text-white"
-                  )}
-                >
-                  <Icon className="w-4 h-4" />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
-          </nav>
+          <Suspense fallback={null}>
+            <AdminNavList onNavigate={() => setSidebarOpen(false)} />
+          </Suspense>
         </div>
 
         <div className="p-4 border-t border-white/10 space-y-2">

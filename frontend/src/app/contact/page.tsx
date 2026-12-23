@@ -82,7 +82,7 @@ export default async function ContactPage() {
                   className="inline-flex items-center gap-1.5 hover:text-[#FE0032] transition"
                 >
                   <Camera className="w-3.5 h-3.5" />
-                  Follow @POPLABELS
+                  Follow @POPLABLEZ
                 </a>
               </p>
             )}

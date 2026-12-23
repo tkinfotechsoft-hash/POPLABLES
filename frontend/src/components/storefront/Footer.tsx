@@ -1,11 +1,20 @@
 import Link from "next/link";
-import { Mail, MessageCircle } from "lucide-react";
+import { Mail, MessageCircle, Phone } from "lucide-react";
 import type { StoreSettings } from "@/lib/types";
 import { buildWhatsAppContactUrl } from "@/lib/utils";
 import { ScrollReveal } from "../motion/ScrollReveal";
 
+function formatDisplayPhone(raw?: string): string {
+  const digits = (raw || "").replace(/[^\d]/g, "");
+  if (digits.length === 12 && digits.startsWith("91")) {
+    return `+91 ${digits.slice(2, 6)} ${digits.slice(6, 9)} ${digits.slice(9)}`;
+  }
+  return digits ? `+${digits}` : "";
+}
+
 export function Footer({ settings }: { settings: StoreSettings }) {
   const whatsappUrl = buildWhatsAppContactUrl(settings.whatsapp_number);
+  const displayPhone = formatDisplayPhone(settings.whatsapp_number);
 
   return (
     <footer className="bg-[#030B18] text-[#F5EAE4] mt-auto border-t border-white/10">
@@ -86,29 +95,56 @@ export function Footer({ settings }: { settings: StoreSettings }) {
               <MessageCircle className="w-4 h-4" />
               Order on WhatsApp
             </a>
-            <div className="flex items-center gap-4 pt-2 text-[#F5EAE4]/75">
+
+            <div className="space-y-2 pt-2 text-xs text-[#F5EAE4]/85">
+              {displayPhone && (
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 hover:text-[#FE0032] transition"
+                >
+                  <Phone className="w-3.5 h-3.5 text-[#FE0032] shrink-0" />
+                  <span>{displayPhone}</span>
+                </a>
+              )}
+              {settings.contact_email && (
+                <a
+                  href={`mailto:${settings.contact_email}`}
+                  className="flex items-center gap-2 hover:text-[#FE0032] transition break-all"
+                >
+                  <Mail className="w-3.5 h-3.5 text-[#FE0032] shrink-0" />
+                  <span>{settings.contact_email}</span>
+                </a>
+              )}
+            </div>
+
+            <div className="flex items-center gap-4 pt-1 text-[#F5EAE4]/75">
               {settings.instagram_url && (
                 <a
                   href={settings.instagram_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Instagram"
-                  className="hover:text-[#FE0032] hover:scale-110 transition-all duration-200"
+                  aria-label="Instagram @POPLABLEZ"
+                  className="inline-flex items-center gap-1.5 text-xs hover:text-[#FE0032] transition-all duration-200"
                 >
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="w-4 h-4">
                     <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
                     <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
                     <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
                   </svg>
+                  <span>@POPLABLEZ</span>
                 </a>
               )}
-              {settings.contact_email && (
+              {settings.facebook_url && (
                 <a
-                  href={`mailto:${settings.contact_email}`}
-                  aria-label="Email"
-                  className="hover:text-[#FE0032] hover:scale-110 transition-all duration-200"
+                  href={settings.facebook_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Facebook"
+                  className="hover:text-[#FE0032] hover:scale-110 transition-all duration-200 text-[11px] uppercase tracking-wider"
                 >
-                  <Mail className="w-4 h-4" />
+                  FB
                 </a>
               )}
             </div>

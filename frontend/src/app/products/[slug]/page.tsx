@@ -22,7 +22,7 @@ export async function generateMetadata({
       product.description?.slice(0, 155) ||
       `${product.name} (${product.sku}) — Order directly via WhatsApp at POPLABELS.`,
     openGraph: {
-      title: `${product.name} | POPLABELS`,
+      title: `${product.name} | POPLABLEZ`,
       description: product.description?.slice(0, 155) || product.name,
       images: primaryImg ? [{ url: primaryImg }] : [],
     },

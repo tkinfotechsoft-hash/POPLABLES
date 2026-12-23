@@ -16,7 +16,7 @@ const ADMIN_NAV = [
   { href: "/admin/categories", label: "Categories", icon: FolderTree },
   { href: "/admin/banners", label: "Banners", icon: ImageIcon },
   { href: "/admin/offers", label: "Offers & Discounts", icon: Tag },
-  { href: "/admin/enquiries", label: "WhatsApp Enquiries", icon: MessageSquare },
+  { href: "/admin/enquiries", label: "WA Enquiries", icon: MessageSquare },
   { href: "/admin/settings", label: "Store Settings", icon: Settings },
 ];
 

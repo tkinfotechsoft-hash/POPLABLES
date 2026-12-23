@@ -151,3 +151,38 @@ Thank you!`;
 
   return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 }
+
+export function normalizeCustomerIndianWhatsApp(raw: string): string {
+  const digits = (raw || "").replace(/[^\d]/g, "");
+  if (digits.length === 10) return `91${digits}`;
+  return digits;
+}
+
+export function buildCustomerWhatsAppStatusUrl(params: {
+  mobileNumber: string;
+  customerName: string;
+  orderReference: string;
+  status: string;
+  total: string;
+  currency: string;
+  city: string;
+  pinCode: string;
+}): string {
+  const phone = normalizeCustomerIndianWhatsApp(params.mobileNumber);
+  const totalFmt = formatPrice(params.total, params.currency);
+
+  const statusMessages: Record<string, string> = {
+    pending_whatsapp: `Hello ${params.customerName}! Thank you for your POPLABELS enquiry (${params.orderReference}) totaling ${totalFmt}. Our concierge is reviewing availability and will confirm shortly.`,
+    confirmed: `Hello ${params.customerName}! Great news — your POPLABELS order (${params.orderReference}) totaling ${totalFmt} is CONFIRMED. We will notify you once it is packed.`,
+    packed: `Hello ${params.customerName}! Your POPLABELS order (${params.orderReference}) has been PACKED and is being prepared for dispatch.`,
+    shipped: `Hello ${params.customerName}! Your POPLABELS order (${params.orderReference}) has been SHIPPED and is on its way to ${params.city} - ${params.pinCode}.`,
+    delivered: `Hello ${params.customerName}! Your POPLABELS order (${params.orderReference}) has been DELIVERED. Thank you for choosing POPLABELS!`,
+    cancelled: `Hello ${params.customerName}, regarding your POPLABELS order (${params.orderReference}) — this order has been CANCELLED. Please reply if you need any assistance.`,
+  };
+
+  const text =
+    statusMessages[params.status] ||
+    `Hello ${params.customerName}! Update regarding your POPLABELS order (${params.orderReference}): status is now ${params.status.toUpperCase()}.`;
+
+  return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+}

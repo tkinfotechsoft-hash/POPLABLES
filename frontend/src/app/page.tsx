@@ -202,7 +202,7 @@ export default async function HomePage() {
               <div className="space-y-3">
                 <Camera className="w-6 h-6 text-[#030B18]" />
                 <p className="text-[11px] uppercase tracking-[0.26em] text-[#313E60]">
-                  @POPLABELS
+                  @POPLABLEZ
                 </p>
                 <h3 className="font-serif text-3xl font-normal text-[#030B18]">
                   The Editorial Lookbook
