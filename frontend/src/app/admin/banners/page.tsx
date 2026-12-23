@@ -22,6 +22,8 @@ interface BannerSnapshot {
   mobileImageUrl: string;
   desktopVideoUrl: string;
   mobileVideoUrl: string;
+  carouselUrls: string[];
+  carouselMode: "auto" | "manual";
 }
 
 const DEFAULT_SNAPSHOT: BannerSnapshot = {
@@ -35,6 +37,8 @@ const DEFAULT_SNAPSHOT: BannerSnapshot = {
   mobileImageUrl: "",
   desktopVideoUrl: "",
   mobileVideoUrl: "",
+  carouselUrls: [],
+  carouselMode: "auto",
 };
 
 export default function AdminBannersPage() {
@@ -53,6 +57,8 @@ export default function AdminBannersPage() {
   const [desktopVideoPublicId, setDesktopVideoPublicId] = useState("");
   const [mobileVideoUrl, setMobileVideoUrl] = useState("");
   const [mobileVideoPublicId, setMobileVideoPublicId] = useState("");
+  const [carouselImages, setCarouselImages] = useState<ProductImage[]>([]);
+  const [carouselMode, setCarouselMode] = useState<"auto" | "manual">("auto");
   const [initialSnapshot, setInitialSnapshot] = useState<BannerSnapshot>(DEFAULT_SNAPSHOT);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -81,6 +87,8 @@ export default function AdminBannersPage() {
       mobileImageUrl: mobileImg[0]?.image_url || "",
       desktopVideoUrl,
       mobileVideoUrl,
+      carouselUrls: carouselImages.map((img) => img.image_url),
+      carouselMode,
     };
     return JSON.stringify(current) !== JSON.stringify(initialSnapshot);
   }, [
@@ -94,6 +102,8 @@ export default function AdminBannersPage() {
     mobileImg,
     desktopVideoUrl,
     mobileVideoUrl,
+    carouselImages,
+    carouselMode,
     initialSnapshot,
   ]);
 
@@ -111,6 +121,8 @@ export default function AdminBannersPage() {
     setDesktopVideoPublicId("");
     setMobileVideoUrl("");
     setMobileVideoPublicId("");
+    setCarouselImages([]);
+    setCarouselMode("auto");
     setInitialSnapshot(DEFAULT_SNAPSHOT);
   };
 
@@ -136,6 +148,15 @@ export default function AdminBannersPage() {
     setDesktopVideoPublicId(b.desktop_video_public_id || "");
     setMobileVideoUrl(b.mobile_video_url || "");
     setMobileVideoPublicId(b.mobile_video_public_id || "");
+    const existingCarousel = (b.carousel_images || []).slice(0, 5).map((item, idx) => ({
+      image_url: item.image_url,
+      public_id: item.public_id || "",
+      alt_text: b.heading,
+      is_primary: idx === 0,
+      display_order: idx,
+    }));
+    setCarouselImages(existingCarousel);
+    setCarouselMode(b.carousel_mode === "manual" ? "manual" : "auto");
     setInitialSnapshot({
       heading: b.heading,
       subtitle: b.subtitle || "",
@@ -147,13 +168,15 @@ export default function AdminBannersPage() {
       mobileImageUrl: b.mobile_image_url || "",
       desktopVideoUrl: b.desktop_video_url || "",
       mobileVideoUrl: b.mobile_video_url || "",
+      carouselUrls: existingCarousel.map((img) => img.image_url),
+      carouselMode: b.carousel_mode === "manual" ? "manual" : "auto",
     });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!desktopImg[0]?.image_url && !desktopVideoUrl) {
-      setError("Please upload a desktop banner image or hero background video.");
+    if (!desktopImg[0]?.image_url && !desktopVideoUrl && carouselImages.length === 0) {
+      setError("Please upload a desktop banner image, hero video, or carousel images.");
       return;
     }
     setError("");
@@ -172,6 +195,11 @@ export default function AdminBannersPage() {
         desktop_video_public_id: desktopVideoPublicId,
         mobile_video_url: mobileVideoUrl,
         mobile_video_public_id: mobileVideoPublicId,
+        carousel_images: carouselImages.slice(0, 5).map((img) => ({
+          image_url: img.image_url,
+          public_id: img.public_id || "",
+        })),
+        carousel_mode: carouselMode,
         display_order: Number(displayOrder) || 0,
         is_visible: isVisible,
       };
@@ -300,6 +328,52 @@ export default function AdminBannersPage() {
 
           <div>
             <label className="block text-[11px] uppercase tracking-[0.18em] mb-1 text-[#030B18]">
+              Hero Carousel Images (Up to 5)
+            </label>
+            <CloudinaryImageUploader
+              images={carouselImages}
+              onChange={(imgs) => {
+                if (imgs.length > 5) {
+                  toast.error("Maximum 5 carousel images allowed.");
+                }
+                setCarouselImages(imgs.slice(0, 5));
+              }}
+              folder="poplabels/banners"
+              multiple
+            />
+            <div className="mt-2.5">
+              <label className="block text-[11px] uppercase tracking-[0.18em] mb-1 text-[#030B18]">
+                Carousel Movement
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setCarouselMode("auto")}
+                  className={`py-2 px-3 text-xs uppercase tracking-[0.14em] border transition ${
+                    carouselMode === "auto"
+                      ? "bg-[#030B18] text-white border-[#030B18]"
+                      : "bg-white text-[#030B18] border-[#030B18]/20 hover:border-[#030B18]"
+                  }`}
+                >
+                  Automatic
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCarouselMode("manual")}
+                  className={`py-2 px-3 text-xs uppercase tracking-[0.14em] border transition ${
+                    carouselMode === "manual"
+                      ? "bg-[#030B18] text-white border-[#030B18]"
+                      : "bg-white text-[#030B18] border-[#030B18]/20 hover:border-[#030B18]"
+                  }`}
+                >
+                  Manual
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1 text-[#030B18]">
               Hero Background Video (Desktop &amp; Mobile)
             </label>
             <CloudinaryVideoUploader
@@ -393,9 +467,9 @@ export default function AdminBannersPage() {
                         playsInline
                         className="w-full h-full object-cover"
                       />
-                    ) : b.desktop_image_url ? (
+                    ) : b.desktop_image_url || b.carousel_images?.[0]?.image_url ? (
                       <Image
-                        src={b.desktop_image_url}
+                        src={b.desktop_image_url || b.carousel_images![0].image_url}
                         alt={b.heading}
                         fill
                         sizes="120px"
@@ -404,8 +478,13 @@ export default function AdminBannersPage() {
                     ) : null}
                   </div>
                   <div>
-                    <p className="font-medium text-sm text-[#030B18] flex items-center gap-2">
+                    <p className="font-medium text-sm text-[#030B18] flex items-center gap-2 flex-wrap">
                       <span>{b.heading}</span>
+                      {(b.carousel_images?.length || 0) > 0 && (
+                        <span className="inline-flex items-center gap-1 bg-[#FE0032] text-white text-[9px] uppercase tracking-[0.16em] px-2 py-0.5">
+                          Carousel ({b.carousel_images!.length}) • {b.carousel_mode === "manual" ? "Manual" : "Auto"}
+                        </span>
+                      )}
                       {(b.desktop_video_url || b.mobile_video_url) && (
                         <span className="inline-flex items-center gap-1 bg-[#313E60] text-white text-[9px] uppercase tracking-[0.16em] px-2 py-0.5">
                           <Film className="w-3 h-3" />

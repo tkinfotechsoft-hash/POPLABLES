@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { Product } from "@/lib/types";
 import { ScrollReveal } from "../motion/ScrollReveal";
+import { SectionReveal } from "../motion/SectionReveal";
 import { StaggerContainer, StaggerItem } from "../motion/StaggerContainer";
 import { ProductCard } from "./ProductCard";
 
@@ -23,7 +24,7 @@ export function ProductGridSection({
   if (!products.length) return null;
 
   return (
-    <section
+    <SectionReveal
       className={
         bgIvory
           ? "bg-white/60 py-16 md:py-24 border-y border-[#030B18]/10"
@@ -64,6 +65,6 @@ export function ProductGridSection({
           ))}
         </StaggerContainer>
       </div>
-    </section>
+    </SectionReveal>
   );
 }

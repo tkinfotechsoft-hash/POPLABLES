@@ -83,6 +83,8 @@ export interface Banner {
   desktop_video_public_id?: string;
   mobile_video_url?: string;
   mobile_video_public_id?: string;
+  carousel_images?: Array<{ image_url: string; public_id?: string }>;
+  carousel_mode?: "auto" | "manual";
   display_order: number;
   is_visible: boolean;
 }

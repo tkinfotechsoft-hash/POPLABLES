@@ -3,6 +3,7 @@ import { StorefrontImage } from "@/components/storefront/StorefrontImage";
 import { Camera, MessageCircle } from "lucide-react";
 import { AnimatedButton } from "@/components/motion/AnimatedButton";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
+import { SectionReveal } from "@/components/motion/SectionReveal";
 import { StaggerContainer, StaggerItem } from "@/components/motion/StaggerContainer";
 import { HeroBanner } from "@/components/storefront/HeroBanner";
 import { ProductGridSection } from "@/components/storefront/ProductGridSection";
@@ -37,7 +38,7 @@ export default async function HomePage() {
 
       {/* Shop By Category */}
       {categories.length > 0 && (
-        <section className="py-16 md:py-24 bg-[#F5EAE4]">
+        <SectionReveal className="py-16 md:py-24 bg-[#F5EAE4]">
           <div className="max-w-[1440px] mx-auto px-4 sm:px-8">
             <ScrollReveal variant="fadeUp">
               <div className="flex items-end justify-between mb-10 md:mb-12">
@@ -89,7 +90,7 @@ export default async function HomePage() {
               ))}
             </StaggerContainer>
           </div>
-        </section>
+        </SectionReveal>
       )}
 
       {/* New Arrivals */}
@@ -113,7 +114,7 @@ export default async function HomePage() {
 
       {/* Special Offers Banner + Products (Slate Blue Colour Block) */}
       {(activeOffer || onOfferList.length > 0) && (
-        <section className="bg-[#313E60] text-[#F5EAE4] py-16 md:py-24">
+        <SectionReveal className="bg-[#313E60] text-[#F5EAE4] py-16 md:py-24">
           <div className="max-w-[1440px] mx-auto px-4 sm:px-8">
             <ScrollReveal variant="fadeUp">
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
@@ -173,7 +174,7 @@ export default async function HomePage() {
               </StaggerContainer>
             )}
           </div>
-        </section>
+        </SectionReveal>
       )}
 
       {/* Bestselling Collections */}
@@ -196,7 +197,7 @@ export default async function HomePage() {
       />
 
       {/* Instagram & WhatsApp Concierge */}
-      <section className="py-16 md:py-24 bg-[#F5EAE4] border-t border-[#030B18]/10 overflow-hidden">
+      <SectionReveal className="py-16 md:py-24 bg-[#F5EAE4] border-t border-[#030B18]/10 overflow-hidden">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 grid grid-cols-1 md:grid-cols-2 gap-8">
           <ScrollReveal variant="slideLeft">
             <div className="h-full bg-white border border-[#030B18]/10 p-10 md:p-14 flex flex-col justify-between space-y-6">
@@ -255,7 +256,7 @@ export default async function HomePage() {
             </div>
           </ScrollReveal>
         </div>
-      </section>
+      </SectionReveal>
     </StorefrontShell>
   );
 }

@@ -4,9 +4,9 @@ export const EDITORIAL_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1
 
 export const TIMING = {
   fast: 0.2,
-  base: 0.5,
-  slow: 0.75,
-  stagger: 0.06,
+  base: 0.6,
+  slow: 0.8,
+  stagger: 0.08,
 } as const;
 
 export const EDITORIAL_TRANSITION: Transition = {
@@ -17,10 +17,11 @@ export const EDITORIAL_TRANSITION: Transition = {
 export const VIEWPORT_ONCE = {
   once: true,
   amount: "some" as const,
+  margin: "0px 0px -60px 0px",
 };
 
 export const fadeUpVariants: Variants = {
-  hidden: { opacity: 0, y: 20 },
+  hidden: { opacity: 0, y: 28 },
   visible: {
     opacity: 1,
     y: 0,

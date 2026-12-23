@@ -3,12 +3,14 @@
 import { motion } from "motion/react";
 import {
   clipRevealVariants,
+  EDITORIAL_EASE,
   fadeDownVariants,
   fadeInVariants,
   fadeUpVariants,
   imageScaleVariants,
   slideLeftVariants,
   slideRightVariants,
+  TIMING,
   VIEWPORT_ONCE,
 } from "@/lib/motion";
 
@@ -48,7 +50,11 @@ export function ScrollReveal({
       initial="hidden"
       whileInView="visible"
       viewport={VIEWPORT_ONCE}
-      transition={delay ? { delay } : undefined}
+      transition={
+        delay
+          ? { duration: TIMING.base, ease: EDITORIAL_EASE, delay }
+          : undefined
+      }
       className={className}
     >
       {children}

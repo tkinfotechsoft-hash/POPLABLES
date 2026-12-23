@@ -20,6 +20,8 @@ class BannerSerializer(serializers.ModelSerializer):
             "desktop_video_public_id",
             "mobile_video_url",
             "mobile_video_public_id",
+            "carousel_images",
+            "carousel_mode",
             "display_order",
             "is_visible",
             "created_at",
@@ -27,12 +29,22 @@ class BannerSerializer(serializers.ModelSerializer):
         )
         read_only_fields = ("id", "created_at", "updated_at")
 
+    def validate_carousel_images(self, value):
+        if value is None:
+            return []
+        if not isinstance(value, list):
+            raise serializers.ValidationError("Carousel images must be a list.")
+        if len(value) > 5:
+            raise serializers.ValidationError("Maximum 5 carousel images allowed.")
+        return value
+
     def validate(self, attrs):
         img = attrs.get("desktop_image_url", getattr(self.instance, "desktop_image_url", ""))
         vid = attrs.get("desktop_video_url", getattr(self.instance, "desktop_video_url", ""))
-        if not img and not vid:
+        carousel = attrs.get("carousel_images", getattr(self.instance, "carousel_images", []))
+        if not img and not vid and not (carousel and len(carousel) > 0):
             raise serializers.ValidationError(
-                {"desktop_image_url": "Provide at least a desktop banner image or desktop hero video."}
+                {"desktop_image_url": "Provide a desktop image, hero video, or at least one carousel image."}
             )
         return attrs
 

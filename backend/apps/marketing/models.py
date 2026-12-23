@@ -19,6 +19,12 @@ class Banner(models.Model):
     desktop_video_public_id = models.CharField(max_length=255, blank=True)
     mobile_video_url = models.URLField(max_length=500, blank=True)
     mobile_video_public_id = models.CharField(max_length=255, blank=True)
+    carousel_images = models.JSONField(default=list, blank=True)
+    carousel_mode = models.CharField(
+        max_length=10,
+        choices=[("auto", "Automatic"), ("manual", "Manual")],
+        default="auto",
+    )
     display_order = models.PositiveIntegerField(default=0)
     is_visible = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)

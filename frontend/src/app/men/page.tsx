@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { StorefrontImage } from "@/components/storefront/StorefrontImage";
+import { SectionReveal } from "@/components/motion/SectionReveal";
 import { StaggerContainer, StaggerItem } from "@/components/motion/StaggerContainer";
 import { ProductCard } from "@/components/storefront/ProductCard";
 import { StorefrontShell } from "@/components/storefront/StorefrontShell";
@@ -23,7 +24,7 @@ export default async function MensCollectionPage() {
 
   return (
     <StorefrontShell settings={settings}>
-      <section className="bg-[#313E60] text-[#F5EAE4] py-14 md:py-20 border-b border-[#030B18]/10">
+      <SectionReveal className="bg-[#313E60] text-[#F5EAE4] py-14 md:py-20 border-b border-[#030B18]/10">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 space-y-4">
           <p className="text-[11px] uppercase tracking-[0.28em] text-[#F5EAE4]/75">
             POPLABELZ Menswear
@@ -63,9 +64,9 @@ export default async function MensCollectionPage() {
             </StaggerContainer>
           )}
         </div>
-      </section>
+      </SectionReveal>
 
-      <section className="py-12 md:py-16 max-w-[1440px] mx-auto px-4 sm:px-8">
+      <SectionReveal className="py-12 md:py-16 max-w-[1440px] mx-auto px-4 sm:px-8">
         {products.results.length === 0 ? (
           <div className="py-20 text-center space-y-3">
             <p className="font-serif text-2xl text-[#030B18]">
@@ -82,7 +83,7 @@ export default async function MensCollectionPage() {
             ))}
           </div>
         )}
-      </section>
+      </SectionReveal>
     </StorefrontShell>
   );
 }
