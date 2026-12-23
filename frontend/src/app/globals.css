@@ -132,7 +132,9 @@ button:not(:disabled):active {
   .animate-fade,
   .animate-drawer,
   .animate-modal,
-  .animate-toast {
+  .animate-toast,
+  .poplabelz-img-shimmer,
+  .poplabelz-img-shimmer-dark {
     animation: none !important;
   }
 }
@@ -144,4 +146,39 @@ button:not(:disabled):active {
   100% {
     transform: translateX(250%);
   }
+}
+
+@keyframes imageShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.poplabelz-img-shimmer {
+  background: linear-gradient(
+    110deg,
+    #f5eae4 0%,
+    #f5eae4 35%,
+    #e8dcd4 50%,
+    #f5eae4 65%,
+    #f5eae4 100%
+  );
+  background-size: 220% 100%;
+  animation: imageShimmer 1.5s ease-in-out infinite;
+}
+
+.poplabelz-img-shimmer-dark {
+  background: linear-gradient(
+    110deg,
+    #061124 0%,
+    #061124 35%,
+    #142442 50%,
+    #061124 65%,
+    #061124 100%
+  );
+  background-size: 220% 100%;
+  animation: imageShimmer 1.5s ease-in-out infinite;
 }

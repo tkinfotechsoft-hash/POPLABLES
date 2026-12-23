@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { motion, useScroll, useTransform } from "motion/react";
+import { StorefrontImage } from "./StorefrontImage";
 import { ArrowRight } from "lucide-react";
 import { EDITORIAL_EASE } from "@/lib/motion";
 import type { Banner } from "@/lib/types";
@@ -84,21 +84,28 @@ export function HeroBanner({ banners }: { banners: Banner[] }) {
         className="absolute inset-0"
       >
         {/* Desktop Image */}
-        <Image
-          src={optimizeCloudinaryUrl(hero.desktop_image_url, 1600)}
+        <StorefrontImage
+          src={optimizeCloudinaryUrl(hero.desktop_image_url, 1400)}
           alt={hero.heading}
           fill
           priority
-          className={hero.mobile_image_url ? "hidden md:block object-cover" : "object-cover"}
+          fetchPriority="high"
+          sizes="100vw"
+          shimmerTone="dark"
+          wrapperClassName={hero.mobile_image_url ? "hidden md:block" : "block"}
+          className="object-cover"
         />
         {/* Mobile Image */}
         {hero.mobile_image_url && (
-          <Image
+          <StorefrontImage
             src={optimizeCloudinaryUrl(hero.mobile_image_url, 800)}
             alt={hero.heading}
             fill
-            priority
-            className="md:hidden object-cover"
+            loading="eager"
+            sizes="100vw"
+            shimmerTone="dark"
+            wrapperClassName="md:hidden"
+            className="object-cover"
           />
         )}
       </motion.div>

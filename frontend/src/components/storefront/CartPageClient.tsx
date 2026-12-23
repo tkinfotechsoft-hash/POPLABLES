@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice, optimizeCloudinaryUrl } from "@/lib/utils";
+import { StorefrontImage } from "./StorefrontImage";
 import { useCart } from "./CartProvider";
 
 export function CartPageClient({ currency = "INR" }: { currency?: string }) {
@@ -81,8 +81,8 @@ export function CartPageClient({ currency = "INR" }: { currency?: string }) {
                 className="relative w-24 h-32 sm:w-28 sm:h-36 bg-white border border-[#030B18]/10 shrink-0 overflow-hidden"
               >
                 {item.imageUrl && (
-                  <Image
-                    src={item.imageUrl}
+                  <StorefrontImage
+                    src={optimizeCloudinaryUrl(item.imageUrl, 220)}
                     alt={item.name}
                     fill
                     sizes="120px"

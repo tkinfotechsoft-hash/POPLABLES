@@ -45,6 +45,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${cormorant.variable} h-full`} suppressHydrationWarning>
+      <head>
+        <link rel="preconnect" href="https://res.cloudinary.com" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://res.cloudinary.com" />
+      </head>
       <body
         suppressHydrationWarning
         className="min-h-full flex flex-col bg-[#F5EAE4] text-[#030B18] selection:bg-[#030B18] selection:text-[#F5EAE4]"

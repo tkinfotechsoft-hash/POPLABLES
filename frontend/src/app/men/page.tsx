@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
+import { StorefrontImage } from "@/components/storefront/StorefrontImage";
 import { StaggerContainer, StaggerItem } from "@/components/motion/StaggerContainer";
 import { ProductCard } from "@/components/storefront/ProductCard";
 import { StorefrontShell } from "@/components/storefront/StorefrontShell";
@@ -40,11 +40,12 @@ export default async function MensCollectionPage() {
                     className="group relative aspect-[3/4] bg-[#030B18] overflow-hidden block"
                   >
                     {cat.image_url ? (
-                      <Image
-                        src={optimizeCloudinaryUrl(cat.image_url, 700)}
+                      <StorefrontImage
+                        src={optimizeCloudinaryUrl(cat.image_url, 600)}
                         alt={cat.name}
                         fill
                         sizes="(max-width: 640px) 50vw, 25vw"
+                        shimmerTone="dark"
                         className="object-cover transition-transform duration-700 group-hover:scale-105"
                       />
                     ) : (

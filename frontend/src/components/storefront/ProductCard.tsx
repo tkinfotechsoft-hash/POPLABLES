@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
+import { StorefrontImage } from "./StorefrontImage";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { Check, Heart, ShoppingBag } from "lucide-react";
@@ -22,6 +22,7 @@ export function ProductCard({
   const router = useRouter();
   const [wishlisted, setWishlisted] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
+  const [hasHovered, setHasHovered] = useState(false);
   const { addItem } = useCart();
 
   useEffect(() => {
@@ -104,15 +105,19 @@ export function ProductCard({
   };
 
   return (
-    <article className="group flex flex-col">
+    <article
+      className="group flex flex-col"
+      onMouseEnter={() => setHasHovered(true)}
+      onFocus={() => setHasHovered(true)}
+    >
       <Link
         href={`/products/${product.slug}`}
         className="relative block aspect-[3/4] bg-white border border-[#030B18]/10 overflow-hidden"
       >
         {primaryUrl ? (
           <>
-            <Image
-              src={optimizeCloudinaryUrl(primaryUrl, 700)}
+            <StorefrontImage
+              src={optimizeCloudinaryUrl(primaryUrl, 600)}
               alt={product.primary_image?.alt_text || product.name}
               fill
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
@@ -121,12 +126,13 @@ export function ProductCard({
                 secondaryImg && "group-hover:opacity-0"
               )}
             />
-            {secondaryImg && (
-              <Image
-                src={optimizeCloudinaryUrl(secondaryImg.image_url, 700)}
+            {secondaryImg && hasHovered && (
+              <StorefrontImage
+                src={optimizeCloudinaryUrl(secondaryImg.image_url, 600)}
                 alt={secondaryImg.alt_text || product.name}
                 fill
                 sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                wrapperClassName="absolute inset-0"
                 className="object-cover opacity-0 scale-105 group-hover:opacity-100 group-hover:scale-100 transition-all duration-700 ease-out"
               />
             )}

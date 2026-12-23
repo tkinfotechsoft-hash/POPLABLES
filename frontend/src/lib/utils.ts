@@ -13,9 +13,10 @@ export function optimizeCloudinaryUrl(url: string, width = 800): string {
   if (url.includes("/image/upload/f_auto")) {
     return url;
   }
+  const quality = width <= 250 ? "q_auto:eco" : "q_auto:good";
   return url.replace(
     "/image/upload/",
-    `/image/upload/f_auto,q_auto,w_${width},c_limit/`
+    `/image/upload/f_auto,${quality},w_${width},c_limit/`
   );
 }
 

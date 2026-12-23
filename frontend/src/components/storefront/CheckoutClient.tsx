@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -13,7 +12,8 @@ import {
 } from "lucide-react";
 import { prepareCheckout } from "@/lib/api";
 import type { CheckoutPrepareResponse, StoreSettings } from "@/lib/types";
-import { buildWhatsAppCartCheckoutUrl, formatPrice } from "@/lib/utils";
+import { buildWhatsAppCartCheckoutUrl, formatPrice, optimizeCloudinaryUrl } from "@/lib/utils";
+import { StorefrontImage } from "./StorefrontImage";
 import { AnimatedButton } from "../motion/AnimatedButton";
 import { useCart } from "./CartProvider";
 
@@ -513,8 +513,8 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
                 >
                   <div className="relative w-14 h-18 bg-[#F5EAE4] shrink-0 overflow-hidden">
                     {item.imageUrl && (
-                      <Image
-                        src={item.imageUrl}
+                      <StorefrontImage
+                        src={optimizeCloudinaryUrl(item.imageUrl, 160)}
                         alt={item.name}
                         fill
                         sizes="60px"

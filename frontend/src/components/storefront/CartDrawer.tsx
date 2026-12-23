@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { AlertTriangle, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { EDITORIAL_EASE } from "@/lib/motion";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice, optimizeCloudinaryUrl } from "@/lib/utils";
+import { StorefrontImage } from "./StorefrontImage";
 import { useCart } from "./CartProvider";
 
 export function CartDrawer({ currency = "INR" }: { currency?: string }) {
@@ -88,8 +88,8 @@ export function CartDrawer({ currency = "INR" }: { currency?: string }) {
                   className="relative w-20 h-26 bg-white border border-[#030B18]/10 shrink-0 overflow-hidden"
                 >
                   {item.imageUrl && (
-                    <Image
-                      src={item.imageUrl}
+                    <StorefrontImage
+                      src={optimizeCloudinaryUrl(item.imageUrl, 200)}
                       alt={item.name}
                       fill
                       sizes="80px"

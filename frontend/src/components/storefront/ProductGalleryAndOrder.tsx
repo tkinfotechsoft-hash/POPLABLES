@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
+import { StorefrontImage } from "./StorefrontImage";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, Minus, Plus, ShieldCheck, ShoppingBag } from "lucide-react";
 import { EDITORIAL_EASE } from "@/lib/motion";
@@ -111,7 +111,7 @@ export function ProductGalleryAndOrder({
                     activeImageIdx === idx ? "border-[#030B18]" : "border-[#030B18]/15 opacity-65 hover:opacity-100"
                   )}
                 >
-                  <Image
+                  <StorefrontImage
                     src={optimizeCloudinaryUrl(img.image_url, 180)}
                     alt={img.alt_text || product.name}
                     fill
@@ -134,11 +134,12 @@ export function ProductGalleryAndOrder({
                   transition={{ duration: 0.35, ease: EDITORIAL_EASE }}
                   className="absolute inset-0"
                 >
-                  <Image
-                    src={optimizeCloudinaryUrl(activeImg.image_url, 1200)}
+                  <StorefrontImage
+                    src={optimizeCloudinaryUrl(activeImg.image_url, 1100)}
                     alt={activeImg.alt_text || product.name}
                     fill
                     priority
+                    fetchPriority="high"
                     sizes="(max-width: 1024px) 100vw, 55vw"
                     className="object-cover"
                   />

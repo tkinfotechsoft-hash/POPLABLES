@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { StorefrontImage } from "@/components/storefront/StorefrontImage";
 import { Camera, MessageCircle } from "lucide-react";
 import { AnimatedButton } from "@/components/motion/AnimatedButton";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
@@ -65,8 +65,8 @@ export default async function HomePage() {
                     className="group relative aspect-[3/4] bg-white border border-[#030B18]/10 overflow-hidden block"
                   >
                     {cat.image_url ? (
-                      <Image
-                        src={optimizeCloudinaryUrl(cat.image_url, 700)}
+                      <StorefrontImage
+                        src={optimizeCloudinaryUrl(cat.image_url, 600)}
                         alt={cat.name}
                         fill
                         sizes="(max-width: 640px) 50vw, 25vw"
@@ -146,11 +146,12 @@ export default async function HomePage() {
                     >
                       <div className="relative aspect-[3/4] bg-[#030B18]/40 overflow-hidden">
                         {p.primary_image?.image_url && (
-                          <Image
-                            src={optimizeCloudinaryUrl(p.primary_image.image_url, 700)}
+                          <StorefrontImage
+                            src={optimizeCloudinaryUrl(p.primary_image.image_url, 600)}
                             alt={p.name}
                             fill
                             sizes="(max-width: 768px) 50vw, 25vw"
+                            shimmerTone="dark"
                             className="object-cover transition-transform duration-700 group-hover:scale-105"
                           />
                         )}
