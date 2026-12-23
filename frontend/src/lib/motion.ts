@@ -16,7 +16,7 @@ export const EDITORIAL_TRANSITION: Transition = {
 
 export const VIEWPORT_ONCE = {
   once: true,
-  amount: 0.12 as const,
+  amount: "some" as const,
 };
 
 export const fadeUpVariants: Variants = {

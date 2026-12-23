@@ -161,24 +161,24 @@ button:not(:disabled):active {
   background: linear-gradient(
     110deg,
     #f5eae4 0%,
-    #f5eae4 35%,
-    #e8dcd4 50%,
-    #f5eae4 65%,
+    #f5eae4 30%,
+    #dfd1c7 50%,
+    #f5eae4 70%,
     #f5eae4 100%
   );
   background-size: 220% 100%;
-  animation: imageShimmer 1.5s ease-in-out infinite;
+  animation: imageShimmer 1.35s ease-in-out infinite;
 }
 
 .poplabelz-img-shimmer-dark {
   background: linear-gradient(
     110deg,
     #061124 0%,
-    #061124 35%,
-    #142442 50%,
-    #061124 65%,
+    #061124 30%,
+    #1d3154 50%,
+    #061124 70%,
     #061124 100%
   );
   background-size: 220% 100%;
-  animation: imageShimmer 1.5s ease-in-out infinite;
+  animation: imageShimmer 1.35s ease-in-out infinite;
 }

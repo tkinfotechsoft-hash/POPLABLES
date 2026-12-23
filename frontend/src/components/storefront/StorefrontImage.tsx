@@ -16,6 +16,7 @@ export function StorefrontImage({
   shimmerTone = "light",
   wrapperClassName,
   priority,
+  fill,
   ...props
 }: StorefrontImageProps) {
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
@@ -34,22 +35,37 @@ export function StorefrontImage({
   }, [srcKey]);
 
   return (
-    <span className={cn("block w-full h-full relative", wrapperClassName)}>
+    <span
+      className={cn(
+        fill ? "block absolute inset-0" : "block w-full h-full relative",
+        wrapperClassName
+      )}
+    >
       {!isLoaded && !isErrored && (
         <span
           aria-hidden="true"
           className={cn(
-            "absolute inset-0 z-0 pointer-events-none",
+            "absolute inset-0 z-0 pointer-events-none flex items-center justify-center",
             shimmerTone === "dark"
               ? "poplabelz-img-shimmer-dark"
               : "poplabelz-img-shimmer"
           )}
-        />
+        >
+          <span
+            className={cn(
+              "w-10 h-[2px] overflow-hidden",
+              shimmerTone === "dark" ? "bg-white/15" : "bg-[#030B18]/15"
+            )}
+          >
+            <span className="block h-full w-1/2 bg-[#FE0032]/80 animate-[poplabelsBar_1.1s_ease-in-out_infinite]" />
+          </span>
+        </span>
       )}
       <Image
         ref={imgRef}
         src={src}
         alt={alt}
+        fill={fill}
         priority={priority}
         decoding={priority ? "sync" : "async"}
         onLoad={() => setLoadedSrc(srcKey)}
