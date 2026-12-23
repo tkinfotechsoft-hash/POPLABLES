@@ -16,12 +16,25 @@ class BannerSerializer(serializers.ModelSerializer):
             "desktop_public_id",
             "mobile_image_url",
             "mobile_public_id",
+            "desktop_video_url",
+            "desktop_video_public_id",
+            "mobile_video_url",
+            "mobile_video_public_id",
             "display_order",
             "is_visible",
             "created_at",
             "updated_at",
         )
         read_only_fields = ("id", "created_at", "updated_at")
+
+    def validate(self, attrs):
+        img = attrs.get("desktop_image_url", getattr(self.instance, "desktop_image_url", ""))
+        vid = attrs.get("desktop_video_url", getattr(self.instance, "desktop_video_url", ""))
+        if not img and not vid:
+            raise serializers.ValidationError(
+                {"desktop_image_url": "Provide at least a desktop banner image or desktop hero video."}
+            )
+        return attrs
 
 
 class OfferSerializer(serializers.ModelSerializer):

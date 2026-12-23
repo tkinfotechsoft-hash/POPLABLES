@@ -205,7 +205,12 @@ class AdminMediaUploadView(APIView):
         }
         if folder not in allowed_folders:
             folder = "poplabels/products"
-        uploaded = upload_to_cloudinary(file_obj, folder=folder, request=request)
+        resource_type = request.data.get("resource_type", "image")
+        if resource_type not in ("image", "video"):
+            resource_type = "image"
+        uploaded = upload_to_cloudinary(
+            file_obj, folder=folder, request=request, resource_type=resource_type
+        )
         return Response(uploaded, status=status.HTTP_201_CREATED)
 
 

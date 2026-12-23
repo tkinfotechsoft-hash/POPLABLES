@@ -7,7 +7,19 @@ from PIL import Image
 from rest_framework.exceptions import ValidationError
 
 ALLOWED_IMAGE_FORMATS = {"JPEG", "JPG", "PNG", "WEBP", "AVIF"}
+ALLOWED_VIDEO_EXTENSIONS = {".mp4", ".webm", ".mov"}
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB
+MAX_VIDEO_UPLOAD_BYTES = 50 * 1024 * 1024  # 50 MB
+
+
+def validate_video_file(file_obj) -> None:
+    """Validate uploaded video file size and extension."""
+    if file_obj.size > MAX_VIDEO_UPLOAD_BYTES:
+        raise ValidationError("Video file size cannot exceed 50 MB.")
+    ext = os.path.splitext(file_obj.name or "")[1].lower()
+    if ext not in ALLOWED_VIDEO_EXTENSIONS:
+        raise ValidationError("Unsupported video format. Allowed: MP4, WEBM, MOV.")
+    file_obj.seek(0)
 
 
 def validate_image_file(file_obj) -> None:
@@ -27,9 +39,18 @@ def validate_image_file(file_obj) -> None:
         file_obj.seek(0)
 
 
-def upload_to_cloudinary(file_obj, folder: str = "poplabels/products", request=None) -> dict:
-    """Upload a validated image file to Cloudinary, or local media in DEBUG when Cloudinary is unset."""
-    validate_image_file(file_obj)
+def upload_to_cloudinary(
+    file_obj,
+    folder: str = "poplabels/products",
+    request=None,
+    resource_type: str = "image",
+) -> dict:
+    """Upload a validated image or video file to Cloudinary, or local media in DEBUG when Cloudinary is unset."""
+    is_video = resource_type == "video"
+    if is_video:
+        validate_video_file(file_obj)
+    else:
+        validate_image_file(file_obj)
 
     has_cloudinary = bool(
         settings.CLOUDINARY_CLOUD_NAME
@@ -43,7 +64,7 @@ def upload_to_cloudinary(file_obj, folder: str = "poplabels/products", request=N
                 "Cloudinary credentials are not configured on the server. "
                 "Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET."
             )
-        ext = os.path.splitext(file_obj.name)[1].lower() or ".jpg"
+        ext = os.path.splitext(file_obj.name)[1].lower() or (".mp4" if is_video else ".jpg")
         rel_path = f"uploads/{uuid.uuid4().hex}{ext}"
         saved_path = default_storage.save(rel_path, file_obj)
         media_url = f"{settings.MEDIA_URL}{saved_path}"
@@ -55,15 +76,21 @@ def upload_to_cloudinary(file_obj, folder: str = "poplabels/products", request=N
             "height": None,
         }
 
-    result = cloudinary.uploader.upload(
-        file_obj,
-        folder=folder,
-        resource_type="image",
-        quality="auto",
-        fetch_format="auto",
-        width=1600,
-        crop="limit",
-    )
+    upload_kwargs = {
+        "folder": folder,
+        "resource_type": "video" if is_video else "image",
+    }
+    if not is_video:
+        upload_kwargs.update(
+            {
+                "quality": "auto",
+                "fetch_format": "auto",
+                "width": 1600,
+                "crop": "limit",
+            }
+        )
+
+    result = cloudinary.uploader.upload(file_obj, **upload_kwargs)
     return {
         "image_url": result["secure_url"],
         "public_id": result["public_id"],

@@ -270,7 +270,8 @@ export async function adminRequest<T>(path: string, init: RequestInit = {}): Pro
 export function uploadAdminImage(
   file: File,
   folder: "poplabels/products" | "poplabels/categories" | "poplabels/banners" | "poplabels/brand",
-  onProgress?: (pct: number) => void
+  onProgress?: (pct: number) => void,
+  resourceType: "image" | "video" = "image"
 ): Promise<{ image_url: string; public_id: string }> {
   return new Promise((resolve, reject) => {
     const { access } = getAdminTokens();
@@ -304,6 +305,7 @@ export function uploadAdminImage(
     const formData = new FormData();
     formData.append("file", file);
     formData.append("folder", folder);
+    formData.append("resource_type", resourceType);
     xhr.send(formData);
   });
 }

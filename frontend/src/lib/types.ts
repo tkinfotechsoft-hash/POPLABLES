@@ -79,6 +79,10 @@ export interface Banner {
   desktop_public_id: string;
   mobile_image_url: string;
   mobile_public_id: string;
+  desktop_video_url?: string;
+  desktop_video_public_id?: string;
+  mobile_video_url?: string;
+  mobile_video_public_id?: string;
   display_order: number;
   is_visible: boolean;
 }

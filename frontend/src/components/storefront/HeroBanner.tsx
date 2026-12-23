@@ -83,22 +83,53 @@ export function HeroBanner({ banners }: { banners: Banner[] }) {
         style={enableParallax ? { y: imageY } : undefined}
         className="absolute inset-0"
       >
-        {/* Desktop Image */}
-        <StorefrontImage
-          src={optimizeCloudinaryUrl(hero.desktop_image_url, 1400)}
-          alt={hero.heading}
-          fill
-          priority
-          fetchPriority="high"
-          sizes="100vw"
-          shimmerTone="dark"
-          wrapperClassName={hero.mobile_image_url ? "hidden md:block" : "block"}
-          className="object-cover"
-        />
-        {/* Mobile Image */}
-        {hero.mobile_image_url && (
+        {/* Desktop Media (Video preferred, else Image) */}
+        {hero.desktop_video_url ? (
+          <video
+            src={hero.desktop_video_url}
+            poster={hero.desktop_image_url ? optimizeCloudinaryUrl(hero.desktop_image_url, 1400) : undefined}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            className="hidden md:block w-full h-full object-cover"
+          />
+        ) : hero.desktop_image_url ? (
           <StorefrontImage
-            src={optimizeCloudinaryUrl(hero.mobile_image_url, 800)}
+            src={optimizeCloudinaryUrl(hero.desktop_image_url, 1400)}
+            alt={hero.heading}
+            fill
+            priority
+            fetchPriority="high"
+            sizes="100vw"
+            shimmerTone="dark"
+            wrapperClassName="hidden md:block"
+            className="object-cover"
+          />
+        ) : null}
+
+        {/* Mobile Media (Mobile Video -> Desktop Video -> Mobile Image -> Desktop Image) */}
+        {hero.mobile_video_url || hero.desktop_video_url ? (
+          <video
+            src={hero.mobile_video_url || hero.desktop_video_url}
+            poster={
+              hero.mobile_image_url
+                ? optimizeCloudinaryUrl(hero.mobile_image_url, 800)
+                : hero.desktop_image_url
+                ? optimizeCloudinaryUrl(hero.desktop_image_url, 800)
+                : undefined
+            }
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            className="md:hidden w-full h-full object-cover"
+          />
+        ) : hero.mobile_image_url || hero.desktop_image_url ? (
+          <StorefrontImage
+            src={optimizeCloudinaryUrl(hero.mobile_image_url || hero.desktop_image_url, 800)}
             alt={hero.heading}
             fill
             loading="eager"
@@ -107,7 +138,7 @@ export function HeroBanner({ banners }: { banners: Banner[] }) {
             wrapperClassName="md:hidden"
             className="object-cover"
           />
-        )}
+        ) : null}
       </motion.div>
 
       <div className="absolute inset-0 bg-gradient-to-t from-[#030B18]/80 via-[#030B18]/30 to-transparent" />
