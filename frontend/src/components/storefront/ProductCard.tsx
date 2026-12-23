@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { Check, Heart, ShoppingBag } from "lucide-react";
 import type { Product } from "@/lib/types";
-import { cn, formatPrice } from "@/lib/utils";
+import { cn, formatPrice, optimizeCloudinaryUrl } from "@/lib/utils";
 import { useCart } from "./CartProvider";
 
 const WISHLIST_KEY = "poplabels_wishlist";
@@ -112,7 +112,7 @@ export function ProductCard({
         {primaryUrl ? (
           <>
             <Image
-              src={primaryUrl}
+              src={optimizeCloudinaryUrl(primaryUrl, 700)}
               alt={product.primary_image?.alt_text || product.name}
               fill
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
@@ -123,7 +123,7 @@ export function ProductCard({
             />
             {secondaryImg && (
               <Image
-                src={secondaryImg.image_url}
+                src={optimizeCloudinaryUrl(secondaryImg.image_url, 700)}
                 alt={secondaryImg.alt_text || product.name}
                 fill
                 sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"

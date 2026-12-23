@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Check, Minus, Plus, ShieldCheck, ShoppingBag } from "lucide-react";
 import { EDITORIAL_EASE } from "@/lib/motion";
 import type { Product, StoreSettings } from "@/lib/types";
-import { cn, formatPrice } from "@/lib/utils";
+import { cn, formatPrice, optimizeCloudinaryUrl } from "@/lib/utils";
 import { AnimatedButton } from "../motion/AnimatedButton";
 import { CartFeedback } from "../motion/CartFeedback";
 import { useCart } from "./CartProvider";
@@ -112,7 +112,7 @@ export function ProductGalleryAndOrder({
                   )}
                 >
                   <Image
-                    src={img.image_url}
+                    src={optimizeCloudinaryUrl(img.image_url, 180)}
                     alt={img.alt_text || product.name}
                     fill
                     sizes="80px"
@@ -135,7 +135,7 @@ export function ProductGalleryAndOrder({
                   className="absolute inset-0"
                 >
                   <Image
-                    src={activeImg.image_url}
+                    src={optimizeCloudinaryUrl(activeImg.image_url, 1200)}
                     alt={activeImg.alt_text || product.name}
                     fill
                     priority

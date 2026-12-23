@@ -6,6 +6,7 @@ import { motion, useScroll, useTransform } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import { EDITORIAL_EASE } from "@/lib/motion";
 import type { Banner } from "@/lib/types";
+import { optimizeCloudinaryUrl } from "@/lib/utils";
 import { AnimatedButton } from "../motion/AnimatedButton";
 
 export function HeroBanner({ banners }: { banners: Banner[] }) {
@@ -84,7 +85,7 @@ export function HeroBanner({ banners }: { banners: Banner[] }) {
       >
         {/* Desktop Image */}
         <Image
-          src={hero.desktop_image_url}
+          src={optimizeCloudinaryUrl(hero.desktop_image_url, 1600)}
           alt={hero.heading}
           fill
           priority
@@ -93,7 +94,7 @@ export function HeroBanner({ banners }: { banners: Banner[] }) {
         {/* Mobile Image */}
         {hero.mobile_image_url && (
           <Image
-            src={hero.mobile_image_url}
+            src={optimizeCloudinaryUrl(hero.mobile_image_url, 800)}
             alt={hero.heading}
             fill
             priority

@@ -5,6 +5,7 @@ import { StaggerContainer, StaggerItem } from "@/components/motion/StaggerContai
 import { ProductCard } from "@/components/storefront/ProductCard";
 import { StorefrontShell } from "@/components/storefront/StorefrontShell";
 import { getPublicCategories, getPublicProducts, getPublicSettings } from "@/lib/api";
+import { optimizeCloudinaryUrl } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -40,7 +41,7 @@ export default async function MensCollectionPage() {
                   >
                     {cat.image_url ? (
                       <Image
-                        src={cat.image_url}
+                        src={optimizeCloudinaryUrl(cat.image_url, 700)}
                         alt={cat.name}
                         fill
                         sizes="(max-width: 640px) 50vw, 25vw"

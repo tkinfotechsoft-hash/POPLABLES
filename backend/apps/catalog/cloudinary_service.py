@@ -61,6 +61,8 @@ def upload_to_cloudinary(file_obj, folder: str = "poplabels/products", request=N
         resource_type="image",
         quality="auto",
         fetch_format="auto",
+        width=1600,
+        crop="limit",
     )
     return {
         "image_url": result["secure_url"],

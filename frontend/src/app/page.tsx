@@ -10,7 +10,7 @@ import { StorefrontShell } from "@/components/storefront/StorefrontShell";
 import {
   getPublicHomeData,
 } from "@/lib/api";
-import { buildWhatsAppContactUrl } from "@/lib/utils";
+import { buildWhatsAppContactUrl, optimizeCloudinaryUrl } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -66,7 +66,7 @@ export default async function HomePage() {
                   >
                     {cat.image_url ? (
                       <Image
-                        src={cat.image_url}
+                        src={optimizeCloudinaryUrl(cat.image_url, 700)}
                         alt={cat.name}
                         fill
                         sizes="(max-width: 640px) 50vw, 25vw"
@@ -147,7 +147,7 @@ export default async function HomePage() {
                       <div className="relative aspect-[3/4] bg-[#030B18]/40 overflow-hidden">
                         {p.primary_image?.image_url && (
                           <Image
-                            src={p.primary_image.image_url}
+                            src={optimizeCloudinaryUrl(p.primary_image.image_url, 700)}
                             alt={p.name}
                             fill
                             sizes="(max-width: 768px) 50vw, 25vw"
