@@ -12,7 +12,7 @@ import {
 } from "@/lib/api";
 import { buildWhatsAppContactUrl, optimizeCloudinaryUrl } from "@/lib/utils";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 15;
 
 export default async function HomePage() {
   const {

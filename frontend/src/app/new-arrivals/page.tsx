@@ -3,7 +3,7 @@ import { ProductCard } from "@/components/storefront/ProductCard";
 import { StorefrontShell } from "@/components/storefront/StorefrontShell";
 import { getPublicProducts, getPublicSettings } from "@/lib/api";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 15;
 
 export const metadata: Metadata = {
   title: "New Arrivals",

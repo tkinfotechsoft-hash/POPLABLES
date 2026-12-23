@@ -86,11 +86,11 @@ class PublicStoreSettingsView(APIView):
     def get(self, request):
         cached = cache.get("public_settings")
         if cached is not None:
-            return Response(cached)
+            return Response(cached, headers={"Cache-Control": "public, s-maxage=30, stale-while-revalidate=300"})
         settings_obj = StoreSettings.get_solo()
         data = StoreSettingsSerializer(settings_obj).data
-        cache.set("public_settings", data, 60)
-        return Response(data)
+        cache.set("public_settings", data, 300)
+        return Response(data, headers={"Cache-Control": "public, s-maxage=30, stale-while-revalidate=300"})
 
 
 class PublicHomeAggregateView(APIView):
@@ -101,7 +101,7 @@ class PublicHomeAggregateView(APIView):
     def get(self, request):
         cached = cache.get("public_home_v1")
         if cached is not None:
-            return Response(cached)
+            return Response(cached, headers={"Cache-Control": "public, s-maxage=30, stale-while-revalidate=300"})
 
         settings_data = StoreSettingsSerializer(StoreSettings.get_solo()).data
         banners_data = BannerSerializer(
@@ -123,7 +123,7 @@ class PublicHomeAggregateView(APIView):
             many=True,
         ).data
 
-        base_products = (
+        all_products = list(
             Product.objects.filter(is_published=True, category__is_active=True)
             .select_related("category")
             .prefetch_related("images", "variants")
@@ -135,17 +135,17 @@ class PublicHomeAggregateView(APIView):
             "banners": banners_data,
             "categories": categories_data,
             "offers": offers_data,
-            "new_arrivals": ProductListSerializer(base_products.filter(is_new_arrival=True)[:8], many=True).data,
-            "trending": ProductListSerializer(base_products.filter(is_trending=True)[:4], many=True).data,
-            "bestsellers": ProductListSerializer(base_products.filter(is_bestseller=True)[:4], many=True).data,
-            "featured": ProductListSerializer(base_products.filter(is_featured=True)[:4], many=True).data,
+            "new_arrivals": ProductListSerializer([p for p in all_products if p.is_new_arrival][:8], many=True).data,
+            "trending": ProductListSerializer([p for p in all_products if p.is_trending][:4], many=True).data,
+            "bestsellers": ProductListSerializer([p for p in all_products if p.is_bestseller][:4], many=True).data,
+            "featured": ProductListSerializer([p for p in all_products if p.is_featured][:4], many=True).data,
             "on_offer": ProductListSerializer(
-                base_products.filter(offer_price__isnull=False, discount_percentage__gt=0)[:4],
+                [p for p in all_products if p.offer_price is not None and p.discount_percentage > 0][:4],
                 many=True,
             ).data,
         }
-        cache.set("public_home_v1", payload, 60)
-        return Response(payload)
+        cache.set("public_home_v1", payload, 300)
+        return Response(payload, headers={"Cache-Control": "public, s-maxage=30, stale-while-revalidate=300"})
 
 
 class PublicCartValidateView(APIView):

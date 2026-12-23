@@ -3,7 +3,7 @@ import Link from "next/link";
 import { StorefrontShell } from "@/components/storefront/StorefrontShell";
 import { getPublicSettings } from "@/lib/api";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 15;
 
 export const metadata: Metadata = {
   title: "About Us",

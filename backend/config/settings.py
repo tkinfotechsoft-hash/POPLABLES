@@ -104,7 +104,7 @@ _normalized_db_url = _normalize_database_url(_raw_db_url) if _raw_db_url else f"
 DATABASES = {
     "default": dj_database_url.parse(
         _normalized_db_url,
-        conn_max_age=int(os.getenv("DB_CONN_MAX_AGE", "0")),
+        conn_max_age=int(os.getenv("DB_CONN_MAX_AGE", "60")),
         conn_health_checks=True,
     )
 }

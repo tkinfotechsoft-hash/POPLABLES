@@ -4,7 +4,7 @@ import { StorefrontShell } from "@/components/storefront/StorefrontShell";
 import { getPublicSettings } from "@/lib/api";
 import { buildWhatsAppContactUrl } from "@/lib/utils";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 15;
 
 export const metadata: Metadata = {
   title: "Contact Us",

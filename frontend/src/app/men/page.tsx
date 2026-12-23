@@ -7,7 +7,7 @@ import { StorefrontShell } from "@/components/storefront/StorefrontShell";
 import { getPublicCategories, getPublicProducts, getPublicSettings } from "@/lib/api";
 import { optimizeCloudinaryUrl } from "@/lib/utils";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 15;
 
 export const metadata: Metadata = {
   title: "Men's Collection",

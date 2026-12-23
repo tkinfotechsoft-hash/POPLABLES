@@ -38,6 +38,16 @@ class PublicProductListView(generics.ListAPIView):
             .prefetch_related("images", "variants")
         )
 
+    def list(self, request, *args, **kwargs):
+        cache_key = f"pub_products:{request.get_full_path()}"
+        cached = cache.get(cache_key)
+        if cached is not None:
+            return Response(cached, headers={"Cache-Control": "public, s-maxage=30, stale-while-revalidate=300"})
+        response = super().list(request, *args, **kwargs)
+        cache.set(cache_key, response.data, 300)
+        response["Cache-Control"] = "public, s-maxage=30, stale-while-revalidate=300"
+        return response
+
 
 class PublicProductDetailView(generics.RetrieveAPIView):
     """Publicly accessible single published product by slug."""
@@ -52,6 +62,17 @@ class PublicProductDetailView(generics.RetrieveAPIView):
             .select_related("category")
             .prefetch_related("images", "variants")
         )
+
+    def retrieve(self, request, *args, **kwargs):
+        slug = kwargs.get("slug", "")
+        cache_key = f"pub_product_detail:{slug}"
+        cached = cache.get(cache_key)
+        if cached is not None:
+            return Response(cached, headers={"Cache-Control": "public, s-maxage=30, stale-while-revalidate=300"})
+        response = super().retrieve(request, *args, **kwargs)
+        cache.set(cache_key, response.data, 300)
+        response["Cache-Control"] = "public, s-maxage=30, stale-while-revalidate=300"
+        return response
 
 
 class PublicCategoryListView(generics.ListAPIView):
@@ -72,6 +93,16 @@ class PublicCategoryListView(generics.ListAPIView):
             )
             .order_by("display_order", "name")
         )
+
+    def list(self, request, *args, **kwargs):
+        cache_key = f"pub_categories:{request.get_full_path()}"
+        cached = cache.get(cache_key)
+        if cached is not None:
+            return Response(cached, headers={"Cache-Control": "public, s-maxage=30, stale-while-revalidate=300"})
+        response = super().list(request, *args, **kwargs)
+        cache.set(cache_key, response.data, 300)
+        response["Cache-Control"] = "public, s-maxage=30, stale-while-revalidate=300"
+        return response
 
 
 class AdminProductViewSet(viewsets.ModelViewSet):

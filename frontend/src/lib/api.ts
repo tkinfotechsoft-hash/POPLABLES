@@ -32,7 +32,7 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
 async function publicFetch<T>(path: string, fallback: T): Promise<T> {
   try {
     const res = await fetch(`${API_BASE}/api/v1${path}`, {
-      cache: "no-store",
+      next: { revalidate: 15 },
       signal: AbortSignal.timeout(15000),
     });
     if (!res.ok) return fallback;
@@ -102,7 +102,8 @@ export async function getPublicProducts(
 export async function getPublicProductBySlug(slug: string): Promise<Product | null> {
   try {
     const res = await fetch(`${API_BASE}/api/v1/products/${encodeURIComponent(slug)}/`, {
-      cache: "no-store",
+      next: { revalidate: 15 },
+      signal: AbortSignal.timeout(15000),
     });
     if (!res.ok) return null;
     return (await res.json()) as Product;
