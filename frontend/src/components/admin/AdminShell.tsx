@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { createContext, Suspense, useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
@@ -39,6 +39,10 @@ const ADMIN_NAV = [
   },
   { href: "/admin/settings", label: "Store Settings", icon: Settings },
 ];
+
+const AdminSidebarContext = createContext<{ openSidebar: () => void }>({
+  openSidebar: () => {},
+});
 
 function AdminNavList({ onNavigate }: { onNavigate: () => void }) {
   const pathname = usePathname();
@@ -132,27 +136,29 @@ function AdminNavList({ onNavigate }: { onNavigate: () => void }) {
   );
 }
 
-export function AdminShell({
-  title,
-  actions,
-  children,
-}: {
-  title: string;
-  actions?: React.ReactNode;
-  children: React.ReactNode;
-}) {
+export function AdminFrame({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
   const router = useRouter();
+  const isLoginPage = pathname === "/admin/login";
   const [ready, setReady] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
+    if (isLoginPage) {
+      setReady(true);
+      return;
+    }
     const { access } = getAdminTokens();
     if (!access) {
       router.replace("/admin/login");
     } else {
       setReady(true);
     }
-  }, [router]);
+  }, [isLoginPage, pathname, router]);
+
+  if (isLoginPage) {
+    return <>{children}</>;
+  }
 
   const handleLogout = async () => {
     if (supabase) {
@@ -171,86 +177,101 @@ export function AdminShell({
   }
 
   return (
-    <div className="min-h-screen bg-[#F5EAE4] text-[#030B18] flex">
-      {/* Mobile Sidebar Backdrop */}
-      {sidebarOpen && (
-        <div
-          className="fixed inset-0 bg-black/40 z-40 lg:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
-
-      {/* Sidebar */}
-      <aside
-        className={cn(
-          "fixed lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:overflow-y-auto inset-y-0 left-0 z-50 w-64 bg-[#030B18] text-[#F5EAE4] flex flex-col justify-between transition-transform duration-200",
-          sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+    <AdminSidebarContext.Provider value={{ openSidebar: () => setSidebarOpen(true) }}>
+      <div className="min-h-screen bg-[#F5EAE4] text-[#030B18] flex">
+        {sidebarOpen && (
+          <div
+            className="fixed inset-0 bg-black/40 z-40 lg:hidden"
+            onClick={() => setSidebarOpen(false)}
+          />
         )}
-      >
-        <div>
-          <div className="h-16 px-6 flex items-center justify-between border-b border-white/10">
-            <Link href="/admin" className="font-serif text-xl tracking-[0.25em] uppercase text-white">
-              POPLABELZ
+
+        <aside
+          className={cn(
+            "fixed lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:overflow-y-auto inset-y-0 left-0 z-50 w-64 bg-[#030B18] text-[#F5EAE4] flex flex-col justify-between transition-transform duration-200",
+            sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+          )}
+        >
+          <div>
+            <div className="h-16 px-6 flex items-center justify-between border-b border-white/10">
+              <Link href="/admin" className="font-serif text-xl tracking-[0.25em] uppercase text-white">
+                POPLABELZ
+              </Link>
+              <button
+                type="button"
+                onClick={() => setSidebarOpen(false)}
+                className="lg:hidden text-[#F5EAE4]/70 hover:text-white"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <p className="px-6 pt-5 pb-2 text-[10px] uppercase tracking-[0.24em] text-[#F5EAE4]/55">
+              Admin Studio
+            </p>
+
+            <Suspense fallback={null}>
+              <AdminNavList onNavigate={() => setSidebarOpen(false)} />
+            </Suspense>
+          </div>
+
+          <div className="p-4 border-t border-white/10 space-y-2">
+            <Link
+              href="/"
+              target="_blank"
+              className="flex items-center justify-between px-3 py-2 text-xs uppercase tracking-[0.16em] text-[#F5EAE4]/75 hover:text-white transition"
+            >
+              <span>View Storefront</span>
+              <ExternalLink className="w-3.5 h-3.5" />
             </Link>
             <button
               type="button"
-              onClick={() => setSidebarOpen(false)}
-              className="lg:hidden text-[#F5EAE4]/70 hover:text-white"
+              onClick={handleLogout}
+              className="w-full flex items-center gap-3 px-3 py-2 text-xs uppercase tracking-[0.16em] text-[#FE0032] hover:bg-white/5 transition"
             >
-              <X className="w-5 h-5" />
+              <LogOut className="w-4 h-4" />
+              <span>Sign Out</span>
             </button>
           </div>
+        </aside>
 
-          <p className="px-6 pt-5 pb-2 text-[10px] uppercase tracking-[0.24em] text-[#F5EAE4]/55">
-            Admin Studio
-          </p>
+        <div className="flex-1 flex flex-col min-w-0">{children}</div>
+      </div>
+    </AdminSidebarContext.Provider>
+  );
+}
 
-          <Suspense fallback={null}>
-            <AdminNavList onNavigate={() => setSidebarOpen(false)} />
-          </Suspense>
-        </div>
+export function AdminShell({
+  title,
+  actions,
+  children,
+}: {
+  title: string;
+  actions?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  const { openSidebar } = useContext(AdminSidebarContext);
 
-        <div className="p-4 border-t border-white/10 space-y-2">
-          <Link
-            href="/"
-            target="_blank"
-            className="flex items-center justify-between px-3 py-2 text-xs uppercase tracking-[0.16em] text-[#F5EAE4]/75 hover:text-white transition"
-          >
-            <span>View Storefront</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </Link>
+  return (
+    <>
+      <header className="h-16 bg-white border-b border-[#030B18]/10 px-4 sm:px-8 flex items-center justify-between gap-4 sticky top-0 z-30">
+        <div className="flex items-center gap-3">
           <button
             type="button"
-            onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-3 py-2 text-xs uppercase tracking-[0.16em] text-[#FE0032] hover:bg-white/5 transition"
+            onClick={openSidebar}
+            className="lg:hidden p-1.5 text-[#030B18]"
+            aria-label="Open menu"
           >
-            <LogOut className="w-4 h-4" />
-            <span>Sign Out</span>
+            <Menu className="w-5 h-5" />
           </button>
+          <h1 className="font-serif text-2xl font-normal tracking-tight text-[#030B18]">{title}</h1>
         </div>
-      </aside>
+        {actions && <div className="flex items-center gap-3">{actions}</div>}
+      </header>
 
-      {/* Main Content */}
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 bg-white border-b border-[#030B18]/10 px-4 sm:px-8 flex items-center justify-between gap-4 sticky top-0 z-30">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-1.5 text-[#030B18]"
-              aria-label="Open menu"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
-            <h1 className="font-serif text-2xl font-normal tracking-tight text-[#030B18]">{title}</h1>
-          </div>
-          {actions && <div className="flex items-center gap-3">{actions}</div>}
-        </header>
-
-        <main className="flex-1 p-4 sm:p-8 max-w-[1400px] w-full mx-auto">
-          {children}
-        </main>
-      </div>
-    </div>
+      <main className="flex-1 p-4 sm:p-8 max-w-[1400px] w-full mx-auto">
+        {children}
+      </main>
+    </>
   );
 }
