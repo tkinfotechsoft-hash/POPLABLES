@@ -82,7 +82,7 @@ export default function AdminProductsPage() {
       actions={
         <Link
           href="/admin/products/new"
-          className="inline-flex items-center gap-2 bg-[#171717] text-white px-4 py-2 text-xs uppercase tracking-[0.18em] hover:bg-[#171717]/85 transition"
+          className="inline-flex items-center gap-2 bg-[#FE0032] text-white px-4 py-2 text-xs uppercase tracking-[0.18em] hover:bg-[#FE0032]/90 transition"
         >
           <Plus className="w-3.5 h-3.5" />
           New Product
@@ -91,27 +91,27 @@ export default function AdminProductsPage() {
     >
       <div className="space-y-6">
         {error && (
-          <div className="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 text-xs">
+          <div className="bg-[#FE0032]/10 border border-[#FE0032]/30 text-[#FE0032] px-4 py-3 text-xs">
             {error}
           </div>
         )}
 
-        <div className="bg-white border border-[#171717]/10 p-4 flex flex-col sm:flex-row gap-3 justify-between">
+        <div className="bg-white border border-[#030B18]/10 p-4 flex flex-col sm:flex-row gap-3 justify-between">
           <form
             onSubmit={(e) => {
               e.preventDefault();
               loadProducts();
             }}
-            className="flex items-center gap-2 border border-[#171717]/20 px-3 py-2 flex-1 max-w-md"
+            className="flex items-center gap-2 border border-[#030B18]/20 px-3 py-2 flex-1 max-w-md"
           >
-            <Search className="w-4 h-4 text-[#171717]/50" />
+            <Search className="w-4 h-4 text-[#313E60]" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by name or SKU..."
-              className="w-full text-xs focus:outline-none"
+              className="w-full text-xs text-[#030B18] focus:outline-none"
             />
-            <button type="submit" className="text-[11px] uppercase tracking-wider font-medium">
+            <button type="submit" className="text-[11px] uppercase tracking-wider font-medium text-[#030B18] hover:text-[#FE0032]">
               Search
             </button>
           </form>
@@ -119,7 +119,7 @@ export default function AdminProductsPage() {
           <select
             value={genderFilter}
             onChange={(e) => setGenderFilter(e.target.value)}
-            className="border border-[#171717]/20 px-3 py-2 text-xs bg-white"
+            className="border border-[#030B18]/20 px-3 py-2 text-xs bg-white text-[#030B18]"
           >
             <option value="">All Genders</option>
             <option value="men">Men</option>
@@ -127,19 +127,19 @@ export default function AdminProductsPage() {
           </select>
         </div>
 
-        <div className="bg-white border border-[#171717]/10 overflow-x-auto">
+        <div className="bg-white border border-[#030B18]/10 overflow-x-auto">
           {loading ? (
-            <p className="p-6 text-xs uppercase tracking-[0.2em] text-[#171717]/60">
+            <p className="p-6 text-xs uppercase tracking-[0.2em] text-[#313E60]">
               Loading products...
             </p>
           ) : products.length === 0 ? (
-            <p className="p-8 text-sm text-center text-[#171717]/60">
+            <p className="p-8 text-sm text-center text-[#313E60]">
               No products found.
             </p>
           ) : (
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#171717]/10 text-[10px] uppercase tracking-[0.2em] text-[#B8B1A5]">
+                <tr className="border-b border-[#030B18]/10 text-[10px] uppercase tracking-[0.2em] text-[#313E60]">
                   <th className="p-4">Product</th>
                   <th className="p-4">SKU</th>
                   <th className="p-4">Gender / Category</th>
@@ -150,10 +150,10 @@ export default function AdminProductsPage() {
               </thead>
               <tbody>
                 {products.map((p) => (
-                  <tr key={p.id} className="border-b border-[#F5F3EF] hover:bg-[#F5F3EF]/40">
+                  <tr key={p.id} className="border-b border-[#F5EAE4] hover:bg-[#F5EAE4]/40">
                     <td className="p-4">
                       <div className="flex items-center gap-3">
-                        <div className="relative w-10 h-12 bg-[#F5F3EF] shrink-0 overflow-hidden">
+                        <div className="relative w-10 h-12 bg-[#F5EAE4] shrink-0 overflow-hidden">
                           {p.primary_image?.image_url && (
                             <Image
                               src={p.primary_image.image_url}
@@ -164,17 +164,17 @@ export default function AdminProductsPage() {
                             />
                           )}
                         </div>
-                        <span className="font-medium">{p.name}</span>
+                        <span className="font-medium text-[#030B18]">{p.name}</span>
                       </div>
                     </td>
-                    <td className="p-4 text-[#171717]/70">{p.sku}</td>
-                    <td className="p-4 capitalize">
+                    <td className="p-4 text-[#313E60]">{p.sku}</td>
+                    <td className="p-4 capitalize text-[#030B18]">
                       {p.gender} / {p.category_name}
                     </td>
-                    <td className="p-4">
+                    <td className="p-4 text-[#030B18]">
                       {p.effective_price}
                       {p.discount_percentage > 0 && (
-                        <span className="ml-1.5 text-[10px] text-emerald-700">
+                        <span className="ml-1.5 text-[10px] text-[#FE0032] font-medium">
                           (-{p.discount_percentage}%)
                         </span>
                       )}
@@ -185,8 +185,8 @@ export default function AdminProductsPage() {
                         onClick={() => togglePublish(p)}
                         className={
                           p.is_published
-                            ? "inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 px-2.5 py-1 text-[10px] uppercase tracking-wider"
-                            : "inline-flex items-center gap-1 bg-[#F5F3EF] text-[#171717]/70 px-2.5 py-1 text-[10px] uppercase tracking-wider"
+                            ? "inline-flex items-center gap-1 bg-[#313E60] text-[#F5EAE4] px-2.5 py-1 text-[10px] uppercase tracking-wider"
+                            : "inline-flex items-center gap-1 bg-[#F5EAE4] text-[#030B18]/75 px-2.5 py-1 text-[10px] uppercase tracking-wider"
                         }
                       >
                         {p.is_published ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
@@ -196,7 +196,7 @@ export default function AdminProductsPage() {
                     <td className="p-4 text-right space-x-2">
                       <Link
                         href={`/admin/products/${p.id}`}
-                        className="inline-flex p-1.5 hover:bg-[#F5F3EF] text-[#171717]"
+                        className="inline-flex p-1.5 hover:bg-[#F5EAE4] text-[#030B18]"
                         title="Edit"
                       >
                         <Edit3 className="w-4 h-4" />
@@ -204,7 +204,7 @@ export default function AdminProductsPage() {
                       <button
                         type="button"
                         onClick={() => setDeleteTarget(p)}
-                        className="inline-flex p-1.5 hover:bg-rose-50 text-rose-600"
+                        className="inline-flex p-1.5 hover:bg-[#FE0032]/10 text-[#FE0032]"
                         title="Delete"
                       >
                         <Trash2 className="w-4 h-4" />

@@ -127,7 +127,7 @@ export default function AdminOffersPage() {
   return (
     <AdminShell title="Offers & Discounts">
       {error && (
-        <div className="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 text-xs mb-6">
+        <div className="bg-[#FE0032]/10 border border-[#FE0032]/30 text-[#FE0032] px-4 py-3 text-xs mb-6">
           {error}
         </div>
       )}
@@ -135,17 +135,17 @@ export default function AdminOffersPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <form
           onSubmit={handleSubmit}
-          className="lg:col-span-5 bg-white border border-[#171717]/10 p-6 space-y-4 self-start"
+          className="lg:col-span-5 bg-white border border-[#030B18]/10 p-6 space-y-4 self-start"
         >
           <div className="flex items-center justify-between">
-            <h2 className="text-xs uppercase tracking-[0.2em] font-medium">
+            <h2 className="text-xs uppercase tracking-[0.2em] font-medium text-[#030B18]">
               {editingId ? "Edit Offer" : "Create Offer"}
             </h2>
             {editingId && (
               <button
                 type="button"
                 onClick={resetForm}
-                className="text-[11px] uppercase text-[#B8B1A5] hover:text-[#171717]"
+                className="text-[11px] uppercase text-[#313E60] hover:text-[#FE0032]"
               >
                 Cancel
               </button>
@@ -153,29 +153,29 @@ export default function AdminOffersPage() {
           </div>
 
           <div>
-            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1">Title *</label>
+            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1 text-[#030B18]">Title *</label>
             <input
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Private Seasonal Sale"
-              className="w-full border border-[#171717]/20 px-3 py-2 text-sm"
+              className="w-full border border-[#030B18]/20 px-3 py-2 text-sm text-[#030B18]"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1">Badge Text</label>
+            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1 text-[#030B18]">Badge Text</label>
             <input
               value={badgeText}
               onChange={(e) => setBadgeText(e.target.value)}
               placeholder="UP TO 30% OFF"
-              className="w-full border border-[#171717]/20 px-3 py-2 text-sm"
+              className="w-full border border-[#030B18]/20 px-3 py-2 text-sm text-[#030B18]"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] uppercase tracking-[0.18em] mb-1">
+              <label className="block text-[11px] uppercase tracking-[0.18em] mb-1 text-[#030B18]">
                 Start Date *
               </label>
               <input
@@ -183,11 +183,11 @@ export default function AdminOffersPage() {
                 type="datetime-local"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="w-full border border-[#171717]/20 px-2.5 py-2 text-xs"
+                className="w-full border border-[#030B18]/20 px-2.5 py-2 text-xs text-[#030B18]"
               />
             </div>
             <div>
-              <label className="block text-[11px] uppercase tracking-[0.18em] mb-1">
+              <label className="block text-[11px] uppercase tracking-[0.18em] mb-1 text-[#030B18]">
                 End Date *
               </label>
               <input
@@ -195,35 +195,35 @@ export default function AdminOffersPage() {
                 type="datetime-local"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="w-full border border-[#171717]/20 px-2.5 py-2 text-xs"
+                className="w-full border border-[#030B18]/20 px-2.5 py-2 text-xs text-[#030B18]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1">
+            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1 text-[#030B18]">
               Description
             </label>
             <textarea
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full border border-[#171717]/20 px-3 py-2 text-sm"
+              className="w-full border border-[#030B18]/20 px-3 py-2 text-sm text-[#030B18]"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5">
+            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5 text-[#030B18]">
               Featured Products in Offer
             </label>
-            <div className="max-h-40 overflow-y-auto border border-[#171717]/15 p-2.5 space-y-1.5">
+            <div className="max-h-40 overflow-y-auto border border-[#030B18]/15 p-2.5 space-y-1.5">
               {products.map((p) => (
-                <label key={p.id} className="flex items-center gap-2 text-xs cursor-pointer">
+                <label key={p.id} className="flex items-center gap-2 text-xs cursor-pointer text-[#030B18]">
                   <input
                     type="checkbox"
                     checked={selectedProducts.includes(p.id)}
                     onChange={() => toggleProduct(p.id)}
-                    className="accent-[#171717]"
+                    className="accent-[#FE0032]"
                   />
                   <span className="truncate">
                     {p.name} ({p.sku})
@@ -233,12 +233,12 @@ export default function AdminOffersPage() {
             </div>
           </div>
 
-          <label className="flex items-center gap-2 text-xs">
+          <label className="flex items-center gap-2 text-xs text-[#030B18]">
             <input
               type="checkbox"
               checked={isActive}
               onChange={(e) => setIsActive(e.target.checked)}
-              className="accent-[#171717]"
+              className="accent-[#FE0032]"
             />
             Active Campaign
           </label>
@@ -246,7 +246,7 @@ export default function AdminOffersPage() {
           <button
             type="submit"
             disabled={saving}
-            className="w-full inline-flex items-center justify-center gap-2 bg-[#171717] text-white py-3 text-xs uppercase tracking-[0.2em]"
+            className="w-full inline-flex items-center justify-center gap-2 bg-[#FE0032] text-white py-3 text-xs uppercase tracking-[0.2em] hover:bg-[#FE0032]/90 transition"
           >
             <Plus className="w-3.5 h-3.5" />
             {saving ? "Saving..." : editingId ? "Update Offer" : "Create Offer"}
@@ -255,36 +255,36 @@ export default function AdminOffersPage() {
 
         <div className="lg:col-span-7 space-y-4">
           {offers.length === 0 ? (
-            <div className="bg-white border border-[#171717]/10 p-8 text-center text-sm text-[#171717]/60">
+            <div className="bg-white border border-[#030B18]/10 p-8 text-center text-sm text-[#313E60]">
               No offers created yet. Set offer prices on individual products or create a campaign here.
             </div>
           ) : (
             offers.map((o) => (
               <div
                 key={o.id}
-                className="bg-white border border-[#171717]/10 p-5 flex items-start justify-between gap-4"
+                className="bg-white border border-[#030B18]/10 p-5 flex items-start justify-between gap-4"
               >
                 <div className="space-y-1">
                   {o.badge_text && (
-                    <span className="inline-block bg-[#171717] text-white text-[10px] uppercase tracking-wider px-2 py-0.5">
+                    <span className="inline-block bg-[#FE0032] text-white text-[10px] uppercase tracking-wider px-2 py-0.5">
                       {o.badge_text}
                     </span>
                   )}
-                  <h3 className="font-medium text-sm">{o.title}</h3>
-                  <p className="text-xs text-[#B8B1A5]">
+                  <h3 className="font-medium text-sm text-[#030B18]">{o.title}</h3>
+                  <p className="text-xs text-[#313E60]">
                     {new Date(o.start_date).toLocaleDateString()} –{" "}
                     {new Date(o.end_date).toLocaleDateString()} •{" "}
                     {o.is_active ? "Active" : "Inactive"}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <button type="button" onClick={() => startEdit(o)} className="p-2 hover:bg-[#F5F3EF]">
+                  <button type="button" onClick={() => startEdit(o)} className="p-2 hover:bg-[#F5EAE4] text-[#030B18]">
                     <Edit3 className="w-4 h-4" />
                   </button>
                   <button
                     type="button"
                     onClick={() => setDeleteTarget(o)}
-                    className="p-2 hover:bg-rose-50 text-rose-600"
+                    className="p-2 hover:bg-[#FE0032]/10 text-[#FE0032]"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

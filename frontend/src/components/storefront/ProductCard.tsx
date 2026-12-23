@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { motion } from "motion/react";
 import { Check, Heart, ShoppingBag } from "lucide-react";
 import type { Product } from "@/lib/types";
 import { cn, formatPrice } from "@/lib/utils";
@@ -106,7 +107,7 @@ export function ProductCard({
     <article className="group flex flex-col">
       <Link
         href={`/products/${product.slug}`}
-        className="relative block aspect-[3/4] bg-[#F5F3EF] overflow-hidden"
+        className="relative block aspect-[3/4] bg-white border border-[#030B18]/10 overflow-hidden"
       >
         {primaryUrl ? (
           <>
@@ -131,7 +132,7 @@ export function ProductCard({
             )}
           </>
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-[11px] uppercase tracking-[0.2em] text-[#B8B1A5]">
+          <div className="w-full h-full flex items-center justify-center text-[11px] uppercase tracking-[0.2em] text-[#313E60]">
             No Image
           </div>
         )}
@@ -139,31 +140,40 @@ export function ProductCard({
         {/* Top-left editorial badges */}
         <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
           {!product.in_stock && (
-            <span className="bg-[#171717]/85 text-white text-[9px] tracking-[0.2em] uppercase px-2.5 py-1">
+            <span className="bg-[#030B18]/90 text-white text-[9px] tracking-[0.2em] uppercase px-2.5 py-1">
               Sold Out
             </span>
           )}
           {hasDiscount && (
-            <span className="bg-[#171717] text-white text-[9px] tracking-[0.2em] uppercase px-2.5 py-1">
+            <span className="bg-[#FE0032] text-white text-[9px] tracking-[0.2em] uppercase px-2.5 py-1">
               -{product.discount_percentage}%
             </span>
           )}
           {product.is_new_arrival && (
-            <span className="bg-white/90 backdrop-blur-sm text-[#171717] text-[9px] tracking-[0.2em] uppercase px-2.5 py-1">
+            <span className="bg-[#313E60] text-[#F5EAE4] text-[9px] tracking-[0.2em] uppercase px-2.5 py-1">
               New
             </span>
           )}
         </div>
 
         {/* Top-right wishlist */}
-        <button
+        <motion.button
           type="button"
           onClick={toggleWishlist}
+          whileTap={{ scale: 0.85 }}
           aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
-          className="absolute top-3 right-3 z-10 p-2 bg-white/85 backdrop-blur-sm hover:bg-white transition text-[#171717]"
+          className="absolute top-3 right-3 z-10 p-2 bg-[#F5EAE4]/90 backdrop-blur-sm hover:bg-white transition text-[#030B18]"
         >
-          <Heart className={cn("w-3.5 h-3.5", wishlisted && "fill-[#171717]")} />
-        </button>
+          <motion.span
+            key={wishlisted ? "liked" : "unliked"}
+            initial={{ scale: 0.75 }}
+            animate={{ scale: 1 }}
+            transition={{ type: "spring", stiffness: 450, damping: 18 }}
+            className="block"
+          >
+            <Heart className={cn("w-3.5 h-3.5 transition-colors", wishlisted && "fill-[#FE0032] text-[#FE0032]")} />
+          </motion.span>
+        </motion.button>
 
         {/* Mobile 1-tap Add to Bag */}
         {product.in_stock && (
@@ -171,21 +181,21 @@ export function ProductCard({
             type="button"
             onClick={(e) => handleQuickAdd(e)}
             aria-label="Add to bag"
-            className="md:hidden absolute bottom-2.5 right-2.5 z-10 p-2.5 bg-white/95 backdrop-blur-sm text-[#171717] shadow-sm active:scale-95 transition"
+            className="md:hidden absolute bottom-2.5 right-2.5 z-10 p-2.5 bg-[#030B18] text-white shadow-sm active:scale-95 transition"
           >
             {justAdded ? <Check className="w-3.5 h-3.5" /> : <ShoppingBag className="w-3.5 h-3.5" />}
           </button>
         )}
 
         {/* Desktop Hover Quick-Add / Quick-Size Bar */}
-        <div className="hidden md:block absolute inset-x-0 bottom-0 z-10 bg-white/95 backdrop-blur-md border-t border-[#171717]/10 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+        <div className="hidden md:block absolute inset-x-0 bottom-0 z-10 bg-white/95 backdrop-blur-md border-t border-[#030B18]/10 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
           {!product.in_stock ? (
-            <div className="py-2.5 text-center text-[10px] uppercase tracking-[0.22em] text-[#B8B1A5]">
+            <div className="py-2.5 text-center text-[10px] uppercase tracking-[0.22em] text-[#313E60]">
               Currently Unavailable
             </div>
           ) : sizes.length > 0 ? (
             <div className="px-3 py-2.5 space-y-1.5">
-              <p className="text-[9px] uppercase tracking-[0.22em] text-[#171717]/55 text-center">
+              <p className="text-[9px] uppercase tracking-[0.22em] text-[#313E60] text-center">
                 {justAdded ? "Added to Bag" : "Quick Add Size"}
               </p>
               <div className="flex items-center justify-center flex-wrap gap-1">
@@ -194,7 +204,7 @@ export function ProductCard({
                     key={sz}
                     type="button"
                     onClick={(e) => handleQuickAdd(e, sz)}
-                    className="min-w-[28px] px-2 py-1 text-[10px] uppercase tracking-wider text-[#171717] hover:bg-[#171717] hover:text-white transition"
+                    className="min-w-[28px] px-2 py-1 text-[10px] uppercase tracking-wider text-[#030B18] hover:bg-[#FE0032] hover:text-white transition"
                   >
                     {sz}
                   </button>
@@ -205,7 +215,7 @@ export function ProductCard({
             <button
               type="button"
               onClick={(e) => handleQuickAdd(e)}
-              className="w-full py-2.5 px-3 flex items-center justify-center gap-2 text-[10px] uppercase tracking-[0.22em] text-[#171717] hover:bg-[#171717] hover:text-white transition"
+              className="w-full py-2.5 px-3 flex items-center justify-center gap-2 text-[10px] uppercase tracking-[0.22em] text-[#030B18] hover:bg-[#FE0032] hover:text-white transition"
             >
               {justAdded ? <Check className="w-3 h-3" /> : <ShoppingBag className="w-3 h-3" />}
               <span>{justAdded ? "Added" : "Add to Bag"}</span>
@@ -217,24 +227,24 @@ export function ProductCard({
       {/* Editorial Product Meta */}
       <div className="pt-3.5 space-y-1">
         {product.category_name && (
-          <p className="text-[10px] uppercase tracking-[0.2em] text-[#B8B1A5]">
+          <p className="text-[10px] uppercase tracking-[0.2em] text-[#313E60]">
             {product.category_name}
           </p>
         )}
 
         <Link
           href={`/products/${product.slug}`}
-          className="block text-xs sm:text-sm font-normal tracking-wide text-[#171717] hover:opacity-65 transition line-clamp-1"
+          className="block text-xs sm:text-sm font-medium tracking-wide text-[#030B18] hover:text-[#FE0032] transition line-clamp-1"
         >
           {product.name}
         </Link>
 
         <div className="flex items-baseline gap-2 pt-0.5 text-xs sm:text-sm">
-          <span className="font-medium text-[#171717]">
+          <span className="font-semibold text-[#030B18]">
             {formatPrice(product.effective_price, currency)}
           </span>
           {hasDiscount && (
-            <span className="text-[#B8B1A5] line-through text-xs">
+            <span className="text-[#313E60] line-through text-xs">
               {formatPrice(product.regular_price, currency)}
             </span>
           )}
@@ -246,12 +256,12 @@ export function ProductCard({
               <span
                 key={c.colour}
                 title={c.colour}
-                className="w-3 h-3 rounded-full border border-[#171717]/20 ring-1 ring-transparent hover:ring-[#171717]/40 transition"
-                style={{ backgroundColor: c.colour_hex || "#171717" }}
+                className="w-3 h-3 rounded-full border border-[#030B18]/25 ring-1 ring-transparent hover:ring-[#313E60] transition"
+                style={{ backgroundColor: c.colour_hex || "#030B18" }}
               />
             ))}
             {product.available_colours.length > 5 && (
-              <span className="text-[10px] text-[#B8B1A5]">
+              <span className="text-[10px] text-[#313E60]">
                 +{product.available_colours.length - 5}
               </span>
             )}
@@ -264,15 +274,28 @@ export function ProductCard({
             type="button"
             disabled={!product.in_stock}
             onClick={(e) => handleQuickAdd(e)}
-            className="border border-[#171717] py-2 px-2 text-[10px] uppercase tracking-[0.14em] text-[#171717] hover:bg-[#F5F3EF] disabled:opacity-40 disabled:cursor-not-allowed transition truncate"
+            className="group/add relative overflow-hidden border border-[#030B18] bg-white py-2 px-2 text-[10px] uppercase tracking-[0.14em] text-[#030B18] hover:text-white active:scale-[0.97] disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-300 truncate"
           >
-            {justAdded ? "Added" : "Add to Cart"}
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 bg-[#030B18] -translate-x-full group-hover/add:translate-x-0 transition-transform duration-300 ease-out"
+            />
+            <span className="relative z-10 inline-flex items-center justify-center gap-1">
+              {justAdded ? (
+                <>
+                  <Check className="w-3 h-3" />
+                  <span>Added</span>
+                </>
+              ) : (
+                <span>Add to Cart</span>
+              )}
+            </span>
           </button>
           <button
             type="button"
             disabled={!product.in_stock}
             onClick={handleBuyNow}
-            className="bg-[#171717] text-white py-2 px-2 text-[10px] uppercase tracking-[0.14em] hover:bg-[#171717]/85 disabled:opacity-40 disabled:cursor-not-allowed transition truncate"
+            className="bg-[#FE0032] text-white py-2 px-2 text-[10px] uppercase tracking-[0.14em] hover:bg-[#FE0032]/90 hover:-translate-y-0.5 hover:shadow-[0_6px_16px_-4px_rgba(254,0,50,0.45)] active:scale-[0.97] disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 truncate"
           >
             {product.in_stock ? "Buy Now" : "Sold Out"}
           </button>

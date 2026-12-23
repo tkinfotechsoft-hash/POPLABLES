@@ -14,6 +14,7 @@ import {
 import { prepareCheckout } from "@/lib/api";
 import type { CheckoutPrepareResponse, StoreSettings } from "@/lib/types";
 import { buildWhatsAppCartCheckoutUrl, formatPrice } from "@/lib/utils";
+import { AnimatedButton } from "../motion/AnimatedButton";
 import { useCart } from "./CartProvider";
 
 const INDIAN_STATES = [
@@ -154,7 +155,7 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
 
   if (!hydrated) {
     return (
-      <div className="py-24 text-center text-xs uppercase tracking-[0.22em] text-[#B8B1A5]">
+      <div className="py-24 text-center text-xs uppercase tracking-[0.22em] text-[#313E60]">
         Loading Checkout...
       </div>
     );
@@ -163,26 +164,26 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
   if (prepared) {
     return (
       <div className="max-w-2xl mx-auto px-4 sm:px-8 py-16 md:py-24">
-        <div className="bg-[#F5F3EF] border border-[#171717]/15 p-8 sm:p-12 space-y-6 text-center">
-          <MessageCircle className="w-10 h-10 mx-auto text-[#171717]" />
+        <div className="bg-white border border-[#030B18]/15 p-8 sm:p-12 space-y-6 text-center">
+          <MessageCircle className="w-10 h-10 mx-auto text-[#FE0032]" />
           <div className="space-y-2">
-            <p className="text-[11px] uppercase tracking-[0.24em] text-[#171717]/60">
+            <p className="text-[11px] uppercase tracking-[0.24em] text-[#313E60]">
               Enquiry Reference: {prepared.order_reference}
             </p>
-            <h1 className="font-serif text-3xl sm:text-4xl font-normal">
+            <h1 className="font-serif text-3xl sm:text-4xl font-normal text-[#030B18]">
               Review &amp; Send on WhatsApp
             </h1>
-            <p className="text-sm text-[#171717]/80 leading-relaxed max-w-lg mx-auto">
-              Your order is <strong>not confirmed yet</strong>. It is submitted only after you send the pre-filled message in WhatsApp and our POPLABELS team confirms product availability and delivery details.
+            <p className="text-sm text-[#313E60] leading-relaxed max-w-lg mx-auto">
+              Your order is <strong className="text-[#030B18]">not confirmed yet</strong>. It is submitted only after you send the pre-filled message in WhatsApp and our POPLABELS team confirms product availability and delivery details.
             </p>
           </div>
 
-          <div className="bg-white border border-[#171717]/10 p-5 text-left text-xs space-y-2">
+          <div className="bg-[#F5EAE4] border border-[#030B18]/10 p-5 text-left text-xs space-y-2">
             <div className="flex justify-between">
-              <span className="text-[#171717]/60 uppercase tracking-wider">Items</span>
-              <span>{prepared.items.reduce((a, i) => a + i.quantity, 0)}</span>
+              <span className="text-[#313E60] uppercase tracking-wider">Items</span>
+              <span className="text-[#030B18]">{prepared.items.reduce((a, i) => a + i.quantity, 0)}</span>
             </div>
-            <div className="flex justify-between font-medium text-sm pt-1 border-t border-[#F5F3EF]">
+            <div className="flex justify-between font-semibold text-sm pt-1 border-t border-[#030B18]/10 text-[#030B18]">
               <span>Authoritative Total</span>
               <span>{formatPrice(prepared.total, prepared.currency)}</span>
             </div>
@@ -193,7 +194,7 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
               href={whatsAppUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full inline-flex items-center justify-center gap-2 bg-[#171717] text-white py-4 text-xs uppercase tracking-[0.22em] hover:bg-[#171717]/85 transition"
+              className="w-full inline-flex items-center justify-center gap-2 bg-[#FE0032] text-white py-4 text-xs uppercase tracking-[0.22em] hover:bg-[#FE0032]/90 transition"
             >
               <ExternalLink className="w-4 h-4" />
               Open WhatsApp Message
@@ -206,13 +207,13 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
                   clearCart();
                   setBagCleared(true);
                 }}
-                className="w-full inline-flex items-center justify-center gap-2 border border-[#171717] py-3.5 text-xs uppercase tracking-[0.2em] hover:bg-white transition"
+                className="w-full inline-flex items-center justify-center gap-2 border border-[#030B18] text-[#030B18] py-3.5 text-xs uppercase tracking-[0.2em] hover:bg-[#030B18] hover:text-white transition"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 I&apos;ve Sent the Message — Clear Bag
               </button>
             ) : (
-              <p className="text-xs text-emerald-700 py-2">
+              <p className="text-xs text-[#313E60] py-2 font-medium">
                 Shopping bag cleared. Thank you for choosing POPLABELS.
               </p>
             )}
@@ -220,7 +221,7 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
             <button
               type="button"
               onClick={() => setPrepared(null)}
-              className="text-xs uppercase tracking-[0.18em] text-[#171717]/65 hover:text-[#171717] pt-2"
+              className="text-xs uppercase tracking-[0.18em] text-[#313E60] hover:text-[#FE0032] pt-2"
             >
               ← Return to Edit Details / Cart
             </button>
@@ -233,13 +234,13 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
   if (items.length === 0) {
     return (
       <div className="py-24 px-4 text-center space-y-4">
-        <h1 className="font-serif text-3xl">Your Bag is Empty</h1>
-        <p className="text-sm text-[#171717]/65">
+        <h1 className="font-serif text-3xl text-[#030B18]">Your Bag is Empty</h1>
+        <p className="text-sm text-[#313E60]">
           Add items to your shopping bag before proceeding to checkout.
         </p>
         <Link
           href="/men"
-          className="inline-block bg-[#171717] text-white px-7 py-3.5 text-xs uppercase tracking-[0.2em]"
+          className="inline-block bg-[#FE0032] text-white px-7 py-3.5 text-xs uppercase tracking-[0.2em]"
         >
           Browse Collection
         </Link>
@@ -249,18 +250,18 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
 
   return (
     <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-10 md:py-16">
-      <div className="mb-8 flex items-center justify-between border-b border-[#171717]/10 pb-5">
+      <div className="mb-8 flex items-center justify-between border-b border-[#030B18]/15 pb-5">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.26em] text-[#B8B1A5]">
+          <p className="text-[11px] uppercase tracking-[0.26em] text-[#313E60]">
             WhatsApp Concierge Checkout
           </p>
-          <h1 className="font-serif text-3xl md:text-4xl font-normal mt-1">
+          <h1 className="font-serif text-3xl md:text-4xl font-normal mt-1 text-[#030B18]">
             Delivery &amp; Order Details
           </h1>
         </div>
         <Link
           href="/cart"
-          className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.18em] text-[#171717]/70 hover:text-[#171717]"
+          className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.18em] text-[#313E60] hover:text-[#FE0032] transition"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           Back to Bag
@@ -268,17 +269,17 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
       </div>
 
       {submitError && (
-        <div className="mb-6 bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 text-xs">
+        <div className="mb-6 bg-[#FE0032]/10 border border-[#FE0032]/30 text-[#FE0032] px-4 py-3 text-xs">
           {submitError}
         </div>
       )}
 
       {hasOutOfStock && (
-        <div className="mb-6 bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3 text-xs flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4 shrink-0" />
+        <div className="mb-6 bg-[#313E60]/10 border border-[#313E60]/30 text-[#030B18] px-4 py-3 text-xs flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 shrink-0 text-[#FE0032]" />
           <span>
             One or more items in your bag are out of stock.{" "}
-            <Link href="/cart" className="underline font-medium">
+            <Link href="/cart" className="underline font-medium text-[#FE0032]">
               Update your bag
             </Link>{" "}
             before placing the order.
@@ -289,29 +290,29 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
       <form onSubmit={handlePlaceOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-10">
         {/* Left: Customer & Delivery Form */}
         <div className="lg:col-span-7 space-y-6">
-          <div className="border border-[#171717]/10 p-6 sm:p-8 space-y-5">
-            <h2 className="text-xs uppercase tracking-[0.2em] font-medium">
+          <div className="bg-white border border-[#030B18]/15 p-6 sm:p-8 space-y-5">
+            <h2 className="text-xs uppercase tracking-[0.2em] font-medium text-[#030B18]">
               Contact &amp; Delivery Information
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="sm:col-span-2">
-                <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5">
+                <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5 text-[#030B18]">
                   Full Name *
                 </label>
                 <input
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Aarav Sharma"
-                  className="w-full border border-[#171717]/25 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#171717]"
+                  className="w-full border border-[#030B18]/25 px-3.5 py-2.5 text-sm text-[#030B18] focus:outline-none focus:border-[#030B18]"
                 />
                 {fieldErrors.full_name && (
-                  <p className="text-xs text-rose-600 mt-1">{fieldErrors.full_name}</p>
+                  <p className="text-xs text-[#FE0032] mt-1">{fieldErrors.full_name}</p>
                 )}
               </div>
 
               <div>
-                <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5">
+                <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5 text-[#030B18]">
                   Mobile Number *
                 </label>
                 <input
@@ -319,15 +320,15 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
                   value={mobileNumber}
                   onChange={(e) => setMobileNumber(e.target.value)}
                   placeholder="9876543210"
-                  className="w-full border border-[#171717]/25 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#171717]"
+                  className="w-full border border-[#030B18]/25 px-3.5 py-2.5 text-sm text-[#030B18] focus:outline-none focus:border-[#030B18]"
                 />
                 {fieldErrors.mobile_number && (
-                  <p className="text-xs text-rose-600 mt-1">{fieldErrors.mobile_number}</p>
+                  <p className="text-xs text-[#FE0032] mt-1">{fieldErrors.mobile_number}</p>
                 )}
               </div>
 
               <div>
-                <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5">
+                <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5 text-[#030B18]">
                   Alternate Phone (Optional)
                 </label>
                 <input
@@ -335,15 +336,15 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
                   value={alternatePhone}
                   onChange={(e) => setAlternatePhone(e.target.value)}
                   placeholder="Optional"
-                  className="w-full border border-[#171717]/25 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#171717]"
+                  className="w-full border border-[#030B18]/25 px-3.5 py-2.5 text-sm text-[#030B18] focus:outline-none focus:border-[#030B18]"
                 />
                 {fieldErrors.alternate_phone && (
-                  <p className="text-xs text-rose-600 mt-1">{fieldErrors.alternate_phone}</p>
+                  <p className="text-xs text-[#FE0032] mt-1">{fieldErrors.alternate_phone}</p>
                 )}
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5">
+                <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5 text-[#030B18]">
                   Complete Delivery Address *
                 </label>
                 <textarea
@@ -351,36 +352,36 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                   placeholder="House/Flat No., Building, Street, Landmark"
-                  className="w-full border border-[#171717]/25 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#171717]"
+                  className="w-full border border-[#030B18]/25 px-3.5 py-2.5 text-sm text-[#030B18] focus:outline-none focus:border-[#030B18]"
                 />
                 {fieldErrors.address && (
-                  <p className="text-xs text-rose-600 mt-1">{fieldErrors.address}</p>
+                  <p className="text-xs text-[#FE0032] mt-1">{fieldErrors.address}</p>
                 )}
               </div>
 
               <div>
-                <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5">
+                <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5 text-[#030B18]">
                   City *
                 </label>
                 <input
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
                   placeholder="Mumbai"
-                  className="w-full border border-[#171717]/25 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#171717]"
+                  className="w-full border border-[#030B18]/25 px-3.5 py-2.5 text-sm text-[#030B18] focus:outline-none focus:border-[#030B18]"
                 />
                 {fieldErrors.city && (
-                  <p className="text-xs text-rose-600 mt-1">{fieldErrors.city}</p>
+                  <p className="text-xs text-[#FE0032] mt-1">{fieldErrors.city}</p>
                 )}
               </div>
 
               <div>
-                <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5">
+                <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5 text-[#030B18]">
                   State *
                 </label>
                 <select
                   value={state}
                   onChange={(e) => setState(e.target.value)}
-                  className="w-full border border-[#171717]/25 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-[#171717]"
+                  className="w-full border border-[#030B18]/25 px-3.5 py-2.5 text-sm bg-white text-[#030B18] focus:outline-none focus:border-[#030B18]"
                 >
                   <option value="">Select State</option>
                   {INDIAN_STATES.map((s) => (
@@ -390,12 +391,12 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
                   ))}
                 </select>
                 {fieldErrors.state && (
-                  <p className="text-xs text-rose-600 mt-1">{fieldErrors.state}</p>
+                  <p className="text-xs text-[#FE0032] mt-1">{fieldErrors.state}</p>
                 )}
               </div>
 
               <div>
-                <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5">
+                <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5 text-[#030B18]">
                   PIN Code *
                 </label>
                 <input
@@ -403,22 +404,22 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
                   onChange={(e) => setPinCode(e.target.value)}
                   placeholder="400001"
                   maxLength={6}
-                  className="w-full border border-[#171717]/25 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#171717]"
+                  className="w-full border border-[#030B18]/25 px-3.5 py-2.5 text-sm text-[#030B18] focus:outline-none focus:border-[#030B18]"
                 />
                 {fieldErrors.pin_code && (
-                  <p className="text-xs text-rose-600 mt-1">{fieldErrors.pin_code}</p>
+                  <p className="text-xs text-[#FE0032] mt-1">{fieldErrors.pin_code}</p>
                 )}
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5">
+                <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5 text-[#030B18]">
                   Additional Delivery Instructions (Optional)
                 </label>
                 <input
                   value={deliveryInstructions}
                   onChange={(e) => setDeliveryInstructions(e.target.value)}
                   placeholder="Preferred delivery window, gate instructions, etc."
-                  className="w-full border border-[#171717]/25 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#171717]"
+                  className="w-full border border-[#030B18]/25 px-3.5 py-2.5 text-sm text-[#030B18] focus:outline-none focus:border-[#030B18]"
                 />
               </div>
             </div>
@@ -427,8 +428,8 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
 
         {/* Right: Order Summary */}
         <div className="lg:col-span-5">
-          <div className="bg-[#F5F3EF] p-6 sm:p-8 space-y-6 sticky top-28">
-            <h2 className="text-xs uppercase tracking-[0.2em] font-medium border-b border-[#171717]/10 pb-3">
+          <div className="bg-white border border-[#030B18]/15 p-6 sm:p-8 space-y-6 sticky top-28">
+            <h2 className="text-xs uppercase tracking-[0.2em] font-medium text-[#030B18] border-b border-[#030B18]/10 pb-3">
               Order Summary
             </h2>
 
@@ -438,7 +439,7 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
                   key={`${item.productId}-${item.size}-${item.colour}`}
                   className="flex gap-3 items-center"
                 >
-                  <div className="relative w-14 h-18 bg-white shrink-0 overflow-hidden">
+                  <div className="relative w-14 h-18 bg-[#F5EAE4] shrink-0 overflow-hidden">
                     {item.imageUrl && (
                       <Image
                         src={item.imageUrl}
@@ -450,12 +451,12 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-medium truncate">{item.name}</p>
-                    <p className="text-[11px] text-[#171717]/65">
+                    <p className="text-xs font-medium truncate text-[#030B18]">{item.name}</p>
+                    <p className="text-[11px] text-[#313E60]">
                       {item.size} • {item.colour} • Qty {item.quantity}
                     </p>
                   </div>
-                  <p className="text-xs font-medium">
+                  <p className="text-xs font-semibold text-[#030B18]">
                     {formatPrice(
                       (parseFloat(item.effectivePrice) || 0) * item.quantity,
                       settings.currency
@@ -465,28 +466,29 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
               ))}
             </div>
 
-            <div className="border-t border-[#171717]/10 pt-4 space-y-2 text-sm">
+            <div className="border-t border-[#030B18]/10 pt-4 space-y-2 text-sm">
               <div className="flex justify-between">
-                <span className="text-[#171717]/70">Subtotal</span>
-                <span>{formatPrice(subtotal, settings.currency)}</span>
+                <span className="text-[#313E60]">Subtotal</span>
+                <span className="text-[#030B18]">{formatPrice(subtotal, settings.currency)}</span>
               </div>
-              <div className="flex justify-between font-medium text-base pt-2 border-t border-[#171717]/10">
+              <div className="flex justify-between font-semibold text-base pt-2 border-t border-[#030B18]/10 text-[#030B18]">
                 <span>Total</span>
                 <span>{formatPrice(subtotal, settings.currency)}</span>
               </div>
             </div>
 
-            <button
+            <AnimatedButton
               type="submit"
+              variant="primary"
               disabled={submitting || hasOutOfStock}
-              className="w-full flex items-center justify-center gap-2.5 bg-[#171717] text-white py-4 px-6 text-xs uppercase tracking-[0.22em] hover:bg-[#171717]/85 disabled:opacity-45 disabled:cursor-not-allowed transition"
+              className="w-full py-4 px-6"
             >
               <MessageCircle className="w-4 h-4" />
               <span>{submitting ? "Preparing Order..." : "Place Order on WhatsApp"}</span>
-            </button>
+            </AnimatedButton>
 
-            <p className="text-[11px] text-[#171717]/65 leading-relaxed flex items-start gap-2">
-              <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" />
+            <p className="text-[11px] text-[#313E60] leading-relaxed flex items-start gap-2">
+              <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-[#030B18]" />
               <span>
                 Clicking above opens WhatsApp with your complete order summary. Your order is confirmed only after you send the message and our team confirms availability.
               </span>

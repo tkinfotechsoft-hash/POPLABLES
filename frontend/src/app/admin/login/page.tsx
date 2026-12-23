@@ -40,25 +40,25 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F3EF] flex flex-col items-center justify-center px-4">
-      <div className="w-full max-w-md bg-white border border-[#171717]/10 p-8 sm:p-10 space-y-6">
+    <div className="min-h-screen bg-[#030B18] flex flex-col items-center justify-center px-4">
+      <div className="w-full max-w-md bg-[#F5EAE4] border border-white/15 p-8 sm:p-10 space-y-6">
         <div className="text-center space-y-2">
-          <p className="font-serif text-3xl tracking-[0.26em] uppercase">POPLABELS</p>
-          <p className="text-[11px] uppercase tracking-[0.22em] text-[#B8B1A5] flex items-center justify-center gap-1.5">
-            <Lock className="w-3.5 h-3.5" />
+          <p className="font-serif text-3xl tracking-[0.26em] uppercase text-[#030B18]">POPLABELS</p>
+          <p className="text-[11px] uppercase tracking-[0.22em] text-[#313E60] flex items-center justify-center gap-1.5">
+            <Lock className="w-3.5 h-3.5 text-[#FE0032]" />
             Admin Studio Access
           </p>
         </div>
 
         {error && (
-          <div className="bg-rose-50 border border-rose-200 text-rose-700 px-3.5 py-2.5 text-xs">
+          <div className="bg-[#FE0032]/10 border border-[#FE0032]/30 text-[#FE0032] px-3.5 py-2.5 text-xs">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5">
+            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5 text-[#030B18]">
               {isSupabaseAuthEnabled ? "Admin Email" : "Username or Email"}
             </label>
             <input
@@ -67,12 +67,12 @@ export default function AdminLoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="dtharunkrishna65@gmail.com"
-              className="w-full border border-[#171717]/20 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#171717]"
+              className="w-full bg-white border border-[#030B18]/20 px-3.5 py-2.5 text-sm text-[#030B18] focus:outline-none focus:border-[#030B18]"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5">
+            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5 text-[#030B18]">
               Password
             </label>
             <input
@@ -81,21 +81,21 @@ export default function AdminLoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full border border-[#171717]/20 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#171717]"
+              className="w-full bg-white border border-[#030B18]/20 px-3.5 py-2.5 text-sm text-[#030B18] focus:outline-none focus:border-[#030B18]"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-[#171717] text-white py-3.5 text-xs uppercase tracking-[0.22em] hover:bg-[#171717]/85 disabled:opacity-50 transition"
+            className="w-full bg-[#FE0032] text-white py-3.5 text-xs uppercase tracking-[0.22em] hover:bg-[#FE0032]/90 disabled:opacity-50 transition"
           >
             {loading ? "Signing In..." : "Sign In"}
           </button>
         </form>
 
         <div className="text-center pt-2">
-          <Link href="/" className="text-xs uppercase tracking-[0.18em] text-[#B8B1A5] hover:text-[#171717]">
+          <Link href="/" className="text-xs uppercase tracking-[0.18em] text-[#313E60] hover:text-[#FE0032]">
             ← Back to Storefront
           </Link>
         </div>

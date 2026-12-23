@@ -40,8 +40,8 @@ function RouteProgressInner() {
   if (!loading) return null;
 
   return (
-    <div className="fixed top-0 inset-x-0 z-50 h-0.5 bg-[#F5F3EF] overflow-hidden pointer-events-none">
-      <div className="h-full bg-[#171717] w-1/2 animate-[poplabelsBar_1s_ease-in-out_infinite]" />
+    <div className="fixed top-0 inset-x-0 z-50 h-0.5 bg-[#030B18]/20 overflow-hidden pointer-events-none">
+      <div className="h-full bg-[#FE0032] w-1/2 animate-[poplabelsBar_1s_ease-in-out_infinite]" />
     </div>
   );
 }
@@ -56,15 +56,15 @@ export function PageLoaderBar() {
 
 export function FullPageLoader({ label = "Loading" }: { label?: string }) {
   return (
-    <div className="min-h-[70vh] w-full flex flex-col items-center justify-center bg-white px-6 py-20">
+    <div className="min-h-[70vh] w-full flex flex-col items-center justify-center bg-[#F5EAE4] px-6 py-20">
       <div className="space-y-4 text-center">
-        <p className="font-serif text-2xl sm:text-3xl tracking-[0.28em] uppercase text-[#171717] animate-pulse">
+        <p className="font-serif text-2xl sm:text-3xl tracking-[0.28em] uppercase text-[#030B18] animate-pulse">
           POPLABELS
         </p>
-        <div className="w-36 h-0.5 bg-[#F5F3EF] mx-auto overflow-hidden">
-          <div className="h-full bg-[#171717] w-1/2 animate-[poplabelsBar_1.1s_ease-in-out_infinite]" />
+        <div className="w-36 h-0.5 bg-[#030B18]/15 mx-auto overflow-hidden">
+          <div className="h-full bg-[#FE0032] w-1/2 animate-[poplabelsBar_1.1s_ease-in-out_infinite]" />
         </div>
-        <p className="text-[10px] uppercase tracking-[0.26em] text-[#B8B1A5]">
+        <p className="text-[10px] uppercase tracking-[0.26em] text-[#313E60]">
           {label}
         </p>
       </div>

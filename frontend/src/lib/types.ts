@@ -129,7 +129,9 @@ export interface DashboardStats {
     used_mb: number;
     formatted: string;
     limit_mb: number;
+    percent_used?: number;
     engine: string;
+    measured_at?: string;
   };
   recently_added: Product[];
 }

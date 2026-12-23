@@ -135,7 +135,7 @@ export default function AdminBannersPage() {
   return (
     <AdminShell title="Homepage Banners">
       {error && (
-        <div className="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 text-xs mb-6">
+        <div className="bg-[#FE0032]/10 border border-[#FE0032]/30 text-[#FE0032] px-4 py-3 text-xs mb-6">
           {error}
         </div>
       )}
@@ -143,17 +143,17 @@ export default function AdminBannersPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <form
           onSubmit={handleSubmit}
-          className="lg:col-span-5 bg-white border border-[#171717]/10 p-6 space-y-4 self-start"
+          className="lg:col-span-5 bg-white border border-[#030B18]/10 p-6 space-y-4 self-start"
         >
           <div className="flex items-center justify-between">
-            <h2 className="text-xs uppercase tracking-[0.2em] font-medium">
+            <h2 className="text-xs uppercase tracking-[0.2em] font-medium text-[#030B18]">
               {editingId ? "Edit Banner" : "Add Banner"}
             </h2>
             {editingId && (
               <button
                 type="button"
                 onClick={resetForm}
-                className="text-[11px] uppercase text-[#B8B1A5] hover:text-[#171717]"
+                className="text-[11px] uppercase text-[#313E60] hover:text-[#FE0032]"
               >
                 Cancel
               </button>
@@ -161,60 +161,60 @@ export default function AdminBannersPage() {
           </div>
 
           <div>
-            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1">Heading *</label>
+            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1 text-[#030B18]">Heading *</label>
             <input
               required
               value={heading}
               onChange={(e) => setHeading(e.target.value)}
               placeholder="Autumn Tailoring Edit"
-              className="w-full border border-[#171717]/20 px-3 py-2 text-sm"
+              className="w-full border border-[#030B18]/20 px-3 py-2 text-sm text-[#030B18]"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1">Subtitle</label>
+            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1 text-[#030B18]">Subtitle</label>
             <input
               value={subtitle}
               onChange={(e) => setSubtitle(e.target.value)}
               placeholder="Season 2026 Collection"
-              className="w-full border border-[#171717]/20 px-3 py-2 text-sm"
+              className="w-full border border-[#030B18]/20 px-3 py-2 text-sm text-[#030B18]"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] uppercase tracking-[0.18em] mb-1">CTA Text</label>
+              <label className="block text-[11px] uppercase tracking-[0.18em] mb-1 text-[#030B18]">CTA Text</label>
               <input
                 value={ctaText}
                 onChange={(e) => setCtaText(e.target.value)}
-                className="w-full border border-[#171717]/20 px-3 py-2 text-sm"
+                className="w-full border border-[#030B18]/20 px-3 py-2 text-sm text-[#030B18]"
               />
             </div>
             <div>
-              <label className="block text-[11px] uppercase tracking-[0.18em] mb-1">Order</label>
+              <label className="block text-[11px] uppercase tracking-[0.18em] mb-1 text-[#030B18]">Order</label>
               <input
                 type="number"
                 value={displayOrder}
                 onChange={(e) => setDisplayOrder(Number(e.target.value))}
-                className="w-full border border-[#171717]/20 px-3 py-2 text-sm"
+                className="w-full border border-[#030B18]/20 px-3 py-2 text-sm text-[#030B18]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1">
+            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1 text-[#030B18]">
               Destination URL
             </label>
             <input
               value={destinationUrl}
               onChange={(e) => setDestinationUrl(e.target.value)}
               placeholder="/men"
-              className="w-full border border-[#171717]/20 px-3 py-2 text-sm"
+              className="w-full border border-[#030B18]/20 px-3 py-2 text-sm text-[#030B18]"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1">
+            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1 text-[#030B18]">
               Desktop Image *
             </label>
             <CloudinaryImageUploader
@@ -226,7 +226,7 @@ export default function AdminBannersPage() {
           </div>
 
           <div>
-            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1">
+            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1 text-[#030B18]">
               Mobile Image (optional)
             </label>
             <CloudinaryImageUploader
@@ -237,12 +237,12 @@ export default function AdminBannersPage() {
             />
           </div>
 
-          <label className="flex items-center gap-2 text-xs">
+          <label className="flex items-center gap-2 text-xs text-[#030B18]">
             <input
               type="checkbox"
               checked={isVisible}
               onChange={(e) => setIsVisible(e.target.checked)}
-              className="accent-[#171717]"
+              className="accent-[#FE0032]"
             />
             Visible on Homepage
           </label>
@@ -250,7 +250,7 @@ export default function AdminBannersPage() {
           <button
             type="submit"
             disabled={saving}
-            className="w-full inline-flex items-center justify-center gap-2 bg-[#171717] text-white py-3 text-xs uppercase tracking-[0.2em]"
+            className="w-full inline-flex items-center justify-center gap-2 bg-[#FE0032] text-white py-3 text-xs uppercase tracking-[0.2em] hover:bg-[#FE0032]/90 transition"
           >
             <Plus className="w-3.5 h-3.5" />
             {saving ? "Saving..." : editingId ? "Update Banner" : "Create Banner"}
@@ -259,17 +259,17 @@ export default function AdminBannersPage() {
 
         <div className="lg:col-span-7 space-y-4">
           {banners.length === 0 ? (
-            <div className="bg-white border border-[#171717]/10 p-8 text-center text-sm text-[#171717]/60">
+            <div className="bg-white border border-[#030B18]/10 p-8 text-center text-sm text-[#313E60]">
               No banners configured yet.
             </div>
           ) : (
             banners.map((b) => (
               <div
                 key={b.id}
-                className="bg-white border border-[#171717]/10 p-4 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between"
+                className="bg-white border border-[#030B18]/10 p-4 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between"
               >
                 <div className="flex items-center gap-4">
-                  <div className="relative w-28 h-16 bg-[#F5F3EF] shrink-0 overflow-hidden">
+                  <div className="relative w-28 h-16 bg-[#F5EAE4] shrink-0 overflow-hidden">
                     <Image
                       src={b.desktop_image_url}
                       alt={b.heading}
@@ -279,8 +279,8 @@ export default function AdminBannersPage() {
                     />
                   </div>
                   <div>
-                    <p className="font-medium text-sm">{b.heading}</p>
-                    <p className="text-xs text-[#B8B1A5]">
+                    <p className="font-medium text-sm text-[#030B18]">{b.heading}</p>
+                    <p className="text-xs text-[#313E60]">
                       {b.destination_url} • Order {b.display_order} •{" "}
                       {b.is_visible ? "Visible" : "Hidden"}
                     </p>
@@ -290,14 +290,14 @@ export default function AdminBannersPage() {
                   <button
                     type="button"
                     onClick={() => startEdit(b)}
-                    className="p-2 hover:bg-[#F5F3EF]"
+                    className="p-2 hover:bg-[#F5EAE4] text-[#030B18]"
                   >
                     <Edit3 className="w-4 h-4" />
                   </button>
                   <button
                     type="button"
                     onClick={() => setDeleteTarget(b)}
-                    className="p-2 hover:bg-rose-50 text-rose-600"
+                    className="p-2 hover:bg-[#FE0032]/10 text-[#FE0032]"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

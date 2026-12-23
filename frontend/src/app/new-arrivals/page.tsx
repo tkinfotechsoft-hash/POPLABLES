@@ -18,12 +18,12 @@ export default async function NewArrivalsPage() {
 
   return (
     <StorefrontShell settings={settings}>
-      <section className="bg-[#F5F3EF] py-14 md:py-20 border-b border-[#171717]/10">
+      <section className="bg-[#313E60] text-[#F5EAE4] py-14 md:py-20 border-b border-[#030B18]/10">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 space-y-3">
-          <p className="text-[11px] uppercase tracking-[0.28em] text-[#171717]/60">
+          <p className="text-[11px] uppercase tracking-[0.28em] text-[#F5EAE4]/75">
             Seasonal Edit
           </p>
-          <h1 className="font-serif text-4xl md:text-5xl font-normal">
+          <h1 className="font-serif text-4xl md:text-5xl font-normal text-white">
             New Arrivals
           </h1>
         </div>

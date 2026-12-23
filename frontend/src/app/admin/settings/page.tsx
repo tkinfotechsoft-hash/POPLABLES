@@ -65,45 +65,45 @@ export default function AdminStoreSettingsPage() {
   return (
     <AdminShell title="Store Settings">
       {error && (
-        <div className="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 text-xs mb-6">
+        <div className="bg-[#FE0032]/10 border border-[#FE0032]/30 text-[#FE0032] px-4 py-3 text-xs mb-6">
           {error}
         </div>
       )}
       {savedMsg && (
-        <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 text-xs mb-6">
+        <div className="bg-[#313E60] text-[#F5EAE4] px-4 py-3 text-xs mb-6">
           {savedMsg}
         </div>
       )}
 
       {!settings ? (
-        <p className="text-xs uppercase tracking-[0.2em] text-[#171717]/60">
+        <p className="text-xs uppercase tracking-[0.2em] text-[#313E60]">
           Loading settings...
         </p>
       ) : (
         <form
           onSubmit={handleSubmit}
-          className="max-w-3xl bg-white border border-[#171717]/10 p-6 sm:p-8 space-y-5"
+          className="max-w-3xl bg-white border border-[#030B18]/10 p-6 sm:p-8 space-y-5"
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5">
+              <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5 text-[#030B18]">
                 Brand Name
               </label>
               <input
                 value={settings.brand_name}
                 onChange={(e) => setSettings({ ...settings, brand_name: e.target.value })}
-                className="w-full border border-[#171717]/20 px-3.5 py-2.5 text-sm"
+                className="w-full border border-[#030B18]/20 px-3.5 py-2.5 text-sm text-[#030B18]"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5">
+              <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5 text-[#030B18]">
                 Currency
               </label>
               <select
                 value={settings.currency}
                 onChange={(e) => setSettings({ ...settings, currency: e.target.value })}
-                className="w-full border border-[#171717]/20 px-3.5 py-2.5 text-sm bg-white"
+                className="w-full border border-[#030B18]/20 px-3.5 py-2.5 text-sm bg-white text-[#030B18]"
               >
                 <option value="INR">INR (₹)</option>
                 <option value="USD">USD ($)</option>
@@ -114,32 +114,32 @@ export default function AdminStoreSettingsPage() {
             </div>
 
             <div>
-              <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5">
+              <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5 text-[#030B18]">
                 WhatsApp Number (with country code) *
               </label>
               <input
                 required
                 value={settings.whatsapp_number}
                 onChange={(e) => setSettings({ ...settings, whatsapp_number: e.target.value })}
-                placeholder="919876543210"
-                className="w-full border border-[#171717]/20 px-3.5 py-2.5 text-sm"
+                placeholder="918072474131"
+                className="w-full border border-[#030B18]/20 px-3.5 py-2.5 text-sm text-[#030B18]"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5">
+              <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5 text-[#030B18]">
                 Contact Email
               </label>
               <input
                 type="email"
                 value={settings.contact_email}
                 onChange={(e) => setSettings({ ...settings, contact_email: e.target.value })}
-                className="w-full border border-[#171717]/20 px-3.5 py-2.5 text-sm"
+                className="w-full border border-[#030B18]/20 px-3.5 py-2.5 text-sm text-[#030B18]"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5">
+              <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5 text-[#030B18]">
                 Instagram URL
               </label>
               <input
@@ -147,12 +147,12 @@ export default function AdminStoreSettingsPage() {
                 value={settings.instagram_url}
                 onChange={(e) => setSettings({ ...settings, instagram_url: e.target.value })}
                 placeholder="https://instagram.com/poplabels"
-                className="w-full border border-[#171717]/20 px-3.5 py-2.5 text-sm"
+                className="w-full border border-[#030B18]/20 px-3.5 py-2.5 text-sm text-[#030B18]"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5">
+              <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5 text-[#030B18]">
                 Facebook URL
               </label>
               <input
@@ -160,36 +160,36 @@ export default function AdminStoreSettingsPage() {
                 value={settings.facebook_url}
                 onChange={(e) => setSettings({ ...settings, facebook_url: e.target.value })}
                 placeholder="https://facebook.com/poplabels"
-                className="w-full border border-[#171717]/20 px-3.5 py-2.5 text-sm"
+                className="w-full border border-[#030B18]/20 px-3.5 py-2.5 text-sm text-[#030B18]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5">
+            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5 text-[#030B18]">
               Announcement Bar Text
             </label>
             <input
               value={settings.announcement_text}
               onChange={(e) => setSettings({ ...settings, announcement_text: e.target.value })}
-              className="w-full border border-[#171717]/20 px-3.5 py-2.5 text-sm"
+              className="w-full border border-[#030B18]/20 px-3.5 py-2.5 text-sm text-[#030B18]"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5">
+            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5 text-[#030B18]">
               Store Description
             </label>
             <textarea
               rows={3}
               value={settings.store_description}
               onChange={(e) => setSettings({ ...settings, store_description: e.target.value })}
-              className="w-full border border-[#171717]/20 px-3.5 py-2.5 text-sm"
+              className="w-full border border-[#030B18]/20 px-3.5 py-2.5 text-sm text-[#030B18]"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5">
+            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1.5 text-[#030B18]">
               Brand Logo (Cloudinary)
             </label>
             <CloudinaryImageUploader
@@ -203,7 +203,7 @@ export default function AdminStoreSettingsPage() {
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 bg-[#171717] text-white px-7 py-3.5 text-xs uppercase tracking-[0.2em] hover:bg-[#171717]/85 disabled:opacity-50"
+            className="inline-flex items-center gap-2 bg-[#FE0032] text-white px-7 py-3.5 text-xs uppercase tracking-[0.2em] hover:bg-[#FE0032]/90 disabled:opacity-50"
           >
             <Save className="w-4 h-4" />
             {saving ? "Saving..." : "Save Settings"}

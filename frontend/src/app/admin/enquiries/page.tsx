@@ -180,7 +180,7 @@ export default function AdminEnquiriesPage() {
         <button
           type="button"
           onClick={() => setShowAddModal(true)}
-          className="inline-flex items-center gap-2 bg-[#171717] text-white px-4 py-2 text-xs uppercase tracking-[0.18em] hover:bg-[#171717]/85 transition"
+          className="inline-flex items-center gap-2 bg-[#FE0032] text-white px-4 py-2 text-xs uppercase tracking-[0.18em] hover:bg-[#FE0032]/90 transition"
         >
           <Plus className="w-3.5 h-3.5" />
           Add Order
@@ -188,23 +188,23 @@ export default function AdminEnquiriesPage() {
       }
     >
       <div className="space-y-6">
-        <div className="bg-white border border-[#171717]/10 p-4 text-xs text-[#171717]/75">
+        <div className="bg-white border border-[#030B18]/10 p-4 text-xs text-[#313E60]">
           Manage WhatsApp checkout enquiries and manual orders across every stage. Selecting{" "}
-          <strong>Fake (Auto Delete)</strong> immediately deletes that enquiry from the database.
+          <strong className="text-[#FE0032]">Fake (Auto Delete)</strong> immediately deletes that enquiry from the database.
         </div>
 
         {error && (
-          <div className="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 text-xs">
+          <div className="bg-[#FE0032]/10 border border-[#FE0032]/30 text-[#FE0032] px-4 py-3 text-xs">
             {error}
           </div>
         )}
 
         {loading ? (
-          <p className="text-xs uppercase tracking-[0.2em] text-[#171717]/60">
+          <p className="text-xs uppercase tracking-[0.2em] text-[#313E60]">
             Loading enquiries...
           </p>
         ) : enquiries.length === 0 ? (
-          <div className="bg-white border border-[#171717]/10 p-8 text-center text-sm text-[#171717]/60">
+          <div className="bg-white border border-[#030B18]/10 p-8 text-center text-sm text-[#313E60]">
             No WhatsApp enquiries or orders yet.
           </div>
         ) : (
@@ -212,24 +212,24 @@ export default function AdminEnquiriesPage() {
             {enquiries.map((eq) => (
               <div
                 key={eq.id}
-                className="bg-white border border-[#171717]/10 p-5 space-y-3"
+                className="bg-white border border-[#030B18]/10 p-5 space-y-3"
               >
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F5F3EF] pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F5EAE4] pb-3">
                   <div>
-                    <p className="text-xs font-medium tracking-wider">{eq.order_reference}</p>
-                    <p className="text-[11px] text-[#B8B1A5]">
+                    <p className="text-xs font-medium tracking-wider text-[#030B18]">{eq.order_reference}</p>
+                    <p className="text-[11px] text-[#313E60]">
                       {new Date(eq.created_at).toLocaleString()}
                     </p>
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <label className="text-[10px] uppercase tracking-[0.18em] text-[#B8B1A5]">
+                    <label className="text-[10px] uppercase tracking-[0.18em] text-[#313E60]">
                       Status
                     </label>
                     <select
                       value={eq.status}
                       onChange={(e) => handleStatusChange(eq.id, e.target.value)}
-                      className="border border-[#171717]/20 bg-[#F5F3EF] px-3 py-1.5 text-[11px] uppercase tracking-wider text-[#171717] focus:outline-none focus:border-[#171717]"
+                      className="border border-[#030B18]/20 bg-[#F5EAE4] px-3 py-1.5 text-[11px] uppercase tracking-wider text-[#030B18] focus:outline-none focus:border-[#030B18]"
                     >
                       {STATUS_OPTIONS.map((opt) => (
                         <option key={opt.value} value={opt.value}>
@@ -242,20 +242,20 @@ export default function AdminEnquiriesPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                   <div className="space-y-1">
-                    <p className="font-medium">{eq.full_name}</p>
-                    <p className="text-[#171717]/75">
+                    <p className="font-medium text-[#030B18]">{eq.full_name}</p>
+                    <p className="text-[#313E60]">
                       {eq.mobile_number}
                       {eq.alternate_phone ? ` / ${eq.alternate_phone}` : ""}
                     </p>
-                    <p className="text-[#171717]/75">
+                    <p className="text-[#313E60]">
                       {eq.address}, {eq.city}, {eq.state} - {eq.pin_code}
                     </p>
                     {eq.delivery_instructions && (
-                      <p className="text-[#B8B1A5]">Note: {eq.delivery_instructions}</p>
+                      <p className="text-[#313E60]/80">Note: {eq.delivery_instructions}</p>
                     )}
                   </div>
 
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5 text-[#030B18]">
                     {eq.items.map((item, idx) => (
                       <div key={item.id || idx} className="flex justify-between">
                         <span>
@@ -266,7 +266,7 @@ export default function AdminEnquiriesPage() {
                         </span>
                       </div>
                     ))}
-                    <div className="flex justify-between font-medium pt-2 border-t border-[#F5F3EF]">
+                    <div className="flex justify-between font-semibold pt-2 border-t border-[#F5EAE4]">
                       <span>Total</span>
                       <span>{formatPrice(eq.total, eq.currency)}</span>
                     </div>
@@ -287,14 +287,14 @@ export default function AdminEnquiriesPage() {
           />
           <form
             onSubmit={handleAddOrder}
-            className="relative z-10 w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white border border-[#171717]/15 p-6 sm:p-8 space-y-5 shadow-2xl animate-modal"
+            className="relative z-10 w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white border border-[#030B18]/15 p-6 sm:p-8 space-y-5 shadow-2xl animate-modal"
           >
-            <div className="flex items-center justify-between border-b border-[#F5F3EF] pb-3">
-              <h2 className="font-serif text-2xl font-normal">Add Manual Order</h2>
+            <div className="flex items-center justify-between border-b border-[#F5EAE4] pb-3">
+              <h2 className="font-serif text-2xl font-normal text-[#030B18]">Add Manual Order</h2>
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
-                className="p-1 text-[#171717]/60 hover:text-[#171717]"
+                className="p-1 text-[#313E60] hover:text-[#030B18]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -302,7 +302,7 @@ export default function AdminEnquiriesPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               <div className="sm:col-span-2">
-                <label className="block text-[10px] uppercase tracking-[0.18em] mb-1">
+                <label className="block text-[10px] uppercase tracking-[0.18em] mb-1 text-[#030B18]">
                   Customer Full Name *
                 </label>
                 <input
@@ -310,12 +310,12 @@ export default function AdminEnquiriesPage() {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Aarav Sharma"
-                  className="w-full border border-[#171717]/20 px-3 py-2 text-sm"
+                  className="w-full border border-[#030B18]/20 px-3 py-2 text-sm text-[#030B18]"
                 />
               </div>
 
               <div>
-                <label className="block text-[10px] uppercase tracking-[0.18em] mb-1">
+                <label className="block text-[10px] uppercase tracking-[0.18em] mb-1 text-[#030B18]">
                   Mobile Number *
                 </label>
                 <input
@@ -323,24 +323,24 @@ export default function AdminEnquiriesPage() {
                   value={mobileNumber}
                   onChange={(e) => setMobileNumber(e.target.value)}
                   placeholder="9876543210"
-                  className="w-full border border-[#171717]/20 px-3 py-2 text-sm"
+                  className="w-full border border-[#030B18]/20 px-3 py-2 text-sm text-[#030B18]"
                 />
               </div>
 
               <div>
-                <label className="block text-[10px] uppercase tracking-[0.18em] mb-1">
+                <label className="block text-[10px] uppercase tracking-[0.18em] mb-1 text-[#030B18]">
                   Alternate Phone
                 </label>
                 <input
                   value={alternatePhone}
                   onChange={(e) => setAlternatePhone(e.target.value)}
                   placeholder="Optional"
-                  className="w-full border border-[#171717]/20 px-3 py-2 text-sm"
+                  className="w-full border border-[#030B18]/20 px-3 py-2 text-sm text-[#030B18]"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-[10px] uppercase tracking-[0.18em] mb-1">
+                <label className="block text-[10px] uppercase tracking-[0.18em] mb-1 text-[#030B18]">
                   Address *
                 </label>
                 <textarea
@@ -348,32 +348,32 @@ export default function AdminEnquiriesPage() {
                   rows={2}
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  className="w-full border border-[#171717]/20 px-3 py-2 text-sm"
+                  className="w-full border border-[#030B18]/20 px-3 py-2 text-sm text-[#030B18]"
                 />
               </div>
 
               <div>
-                <label className="block text-[10px] uppercase tracking-[0.18em] mb-1">City *</label>
+                <label className="block text-[10px] uppercase tracking-[0.18em] mb-1 text-[#030B18]">City *</label>
                 <input
                   required
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  className="w-full border border-[#171717]/20 px-3 py-2 text-sm"
+                  className="w-full border border-[#030B18]/20 px-3 py-2 text-sm text-[#030B18]"
                 />
               </div>
 
               <div>
-                <label className="block text-[10px] uppercase tracking-[0.18em] mb-1">State *</label>
+                <label className="block text-[10px] uppercase tracking-[0.18em] mb-1 text-[#030B18]">State *</label>
                 <input
                   required
                   value={state}
                   onChange={(e) => setState(e.target.value)}
-                  className="w-full border border-[#171717]/20 px-3 py-2 text-sm"
+                  className="w-full border border-[#030B18]/20 px-3 py-2 text-sm text-[#030B18]"
                 />
               </div>
 
               <div>
-                <label className="block text-[10px] uppercase tracking-[0.18em] mb-1">
+                <label className="block text-[10px] uppercase tracking-[0.18em] mb-1 text-[#030B18]">
                   PIN Code *
                 </label>
                 <input
@@ -382,18 +382,18 @@ export default function AdminEnquiriesPage() {
                   value={pinCode}
                   onChange={(e) => setPinCode(e.target.value)}
                   placeholder="400001"
-                  className="w-full border border-[#171717]/20 px-3 py-2 text-sm"
+                  className="w-full border border-[#030B18]/20 px-3 py-2 text-sm text-[#030B18]"
                 />
               </div>
 
               <div>
-                <label className="block text-[10px] uppercase tracking-[0.18em] mb-1">
+                <label className="block text-[10px] uppercase tracking-[0.18em] mb-1 text-[#030B18]">
                   Initial Status
                 </label>
                 <select
                   value={orderStatus}
                   onChange={(e) => setOrderStatus(e.target.value)}
-                  className="w-full border border-[#171717]/20 px-3 py-2 text-sm bg-white"
+                  className="w-full border border-[#030B18]/20 px-3 py-2 text-sm bg-white text-[#030B18]"
                 >
                   {STATUS_OPTIONS.filter((o) => o.value !== "fake").map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -404,27 +404,27 @@ export default function AdminEnquiriesPage() {
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-[10px] uppercase tracking-[0.18em] mb-1">
+                <label className="block text-[10px] uppercase tracking-[0.18em] mb-1 text-[#030B18]">
                   Delivery Notes
                 </label>
                 <input
                   value={deliveryInstructions}
                   onChange={(e) => setDeliveryInstructions(e.target.value)}
-                  className="w-full border border-[#171717]/20 px-3 py-2 text-sm"
+                  className="w-full border border-[#030B18]/20 px-3 py-2 text-sm text-[#030B18]"
                 />
               </div>
             </div>
 
             {/* Order Items */}
-            <div className="space-y-3 border-t border-[#F5F3EF] pt-4">
+            <div className="space-y-3 border-t border-[#F5EAE4] pt-4">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] uppercase tracking-[0.18em] font-medium">
+                <span className="text-[11px] uppercase tracking-[0.18em] font-medium text-[#030B18]">
                   Order Items
                 </span>
                 <button
                   type="button"
                   onClick={addItemRow}
-                  className="inline-flex items-center gap-1 text-[11px] uppercase tracking-wider border border-[#171717]/25 px-2.5 py-1 hover:border-[#171717]"
+                  className="inline-flex items-center gap-1 text-[11px] uppercase tracking-wider border border-[#030B18]/25 px-2.5 py-1 hover:border-[#030B18] text-[#030B18]"
                 >
                   <Plus className="w-3 h-3" /> Add Item
                 </button>
@@ -449,7 +449,7 @@ export default function AdminEnquiriesPage() {
                         )
                       );
                     }}
-                    className="col-span-5 border border-[#171717]/20 px-2 py-1.5 text-xs bg-white"
+                    className="col-span-5 border border-[#030B18]/20 px-2 py-1.5 text-xs bg-white text-[#030B18]"
                   >
                     {products.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -465,7 +465,7 @@ export default function AdminEnquiriesPage() {
                       )
                     }
                     placeholder="Size"
-                    className="col-span-2 border border-[#171717]/20 px-2 py-1.5 text-xs"
+                    className="col-span-2 border border-[#030B18]/20 px-2 py-1.5 text-xs text-[#030B18]"
                   />
                   <input
                     value={item.colour}
@@ -475,7 +475,7 @@ export default function AdminEnquiriesPage() {
                       )
                     }
                     placeholder="Colour"
-                    className="col-span-2 border border-[#171717]/20 px-2 py-1.5 text-xs"
+                    className="col-span-2 border border-[#030B18]/20 px-2 py-1.5 text-xs text-[#030B18]"
                   />
                   <input
                     type="number"
@@ -489,12 +489,12 @@ export default function AdminEnquiriesPage() {
                         )
                       )
                     }
-                    className="col-span-2 border border-[#171717]/20 px-2 py-1.5 text-xs"
+                    className="col-span-2 border border-[#030B18]/20 px-2 py-1.5 text-xs text-[#030B18]"
                   />
                   <button
                     type="button"
                     onClick={() => setOrderItems((prev) => prev.filter((_, i) => i !== idx))}
-                    className="col-span-1 text-rose-600 flex justify-center"
+                    className="col-span-1 text-[#FE0032] flex justify-center"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -506,14 +506,14 @@ export default function AdminEnquiriesPage() {
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
-                className="border border-[#171717]/25 px-5 py-2.5 text-xs uppercase tracking-[0.16em]"
+                className="border border-[#030B18]/25 px-5 py-2.5 text-xs uppercase tracking-[0.16em] text-[#030B18]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={savingOrder}
-                className="bg-[#171717] text-white px-6 py-2.5 text-xs uppercase tracking-[0.18em] disabled:opacity-50"
+                className="bg-[#FE0032] text-white px-6 py-2.5 text-xs uppercase tracking-[0.18em] hover:bg-[#FE0032]/90 disabled:opacity-50"
               >
                 {savingOrder ? "Saving..." : "Save Order"}
               </button>

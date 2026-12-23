@@ -22,12 +22,12 @@ const ADMIN_NAV = [
 
 export default function AdminLoading() {
   return (
-    <div className="min-h-screen bg-[#F5F3EF] text-[#171717] flex">
-      <aside className="hidden lg:flex lg:sticky lg:top-0 lg:h-screen lg:shrink-0 w-64 bg-[#171717] text-white flex-col">
+    <div className="min-h-screen bg-[#F5EAE4] text-[#030B18] flex">
+      <aside className="hidden lg:flex lg:sticky lg:top-0 lg:h-screen lg:shrink-0 w-64 bg-[#030B18] text-[#F5EAE4] flex-col">
         <div className="h-16 px-6 flex items-center border-b border-white/10">
-          <span className="font-serif text-xl tracking-[0.25em] uppercase">POPLABELS</span>
+          <span className="font-serif text-xl tracking-[0.25em] uppercase text-white">POPLABELS</span>
         </div>
-        <p className="px-6 pt-5 pb-2 text-[10px] uppercase tracking-[0.24em] text-[#B8B1A5]">
+        <p className="px-6 pt-5 pb-2 text-[10px] uppercase tracking-[0.24em] text-[#F5EAE4]/55">
           Admin Studio
         </p>
         <nav className="px-3 space-y-1">
@@ -37,7 +37,7 @@ export default function AdminLoading() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="flex items-center gap-3 px-3 py-2.5 text-xs uppercase tracking-[0.16em] text-white/75"
+                className="flex items-center gap-3 px-3 py-2.5 text-xs uppercase tracking-[0.16em] text-[#F5EAE4]/75"
               >
                 <Icon className="w-4 h-4" />
                 <span>{item.label}</span>
@@ -48,8 +48,8 @@ export default function AdminLoading() {
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 bg-white border-b border-[#171717]/10 px-4 sm:px-8 flex items-center sticky top-0 z-30">
-          <div className="h-5 w-36 bg-[#F5F3EF] animate-pulse" />
+        <header className="h-16 bg-white border-b border-[#030B18]/10 px-4 sm:px-8 flex items-center sticky top-0 z-30">
+          <div className="h-5 w-36 bg-[#F5EAE4] animate-pulse" />
         </header>
         <main className="flex-1 p-4 sm:p-8 flex items-center justify-center">
           <FullPageLoader label="Loading" />

@@ -2,6 +2,7 @@ import os
 from django.core.cache import cache
 from django.db import connection
 from django.db.models import Count, Q
+from django.utils import timezone
 from rest_framework import generics, permissions, status, viewsets
 from rest_framework.exceptions import ValidationError
 from rest_framework.parsers import MultiPartParser, FormParser
@@ -212,13 +213,17 @@ class AdminDashboardStatsView(APIView):
             used_bytes = 0
 
         used_mb = round(used_bytes / (1024 * 1024), 2)
+        limit_mb = 500
+        percent_used = round((used_mb / limit_mb) * 100, 2) if limit_mb else 0
         formatted = f"{used_mb} MB" if used_mb >= 0.01 else f"{round(used_bytes / 1024, 1)} KB"
         return {
             "used_bytes": used_bytes,
             "used_mb": used_mb,
             "formatted": formatted,
-            "limit_mb": 500,
-            "engine": engine_label,
+            "limit_mb": limit_mb,
+            "percent_used": percent_used,
+            "engine": f"Supabase {engine_label}" if connection.vendor == "postgresql" else engine_label,
+            "measured_at": timezone.now().isoformat(),
         }
 
     def get(self, request):

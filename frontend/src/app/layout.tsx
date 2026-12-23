@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
+import { MotionProvider } from "@/components/motion/MotionProvider";
 import { PageLoaderBar } from "@/components/PageLoader";
 import { CartProvider } from "@/components/storefront/CartProvider";
 import "./globals.css";
@@ -46,10 +47,12 @@ export default function RootLayout({
     <html lang="en" className={`${inter.variable} ${cormorant.variable} h-full`} suppressHydrationWarning>
       <body
         suppressHydrationWarning
-        className="min-h-full flex flex-col bg-white text-[#171717] selection:bg-[#171717] selection:text-white"
+        className="min-h-full flex flex-col bg-[#F5EAE4] text-[#030B18] selection:bg-[#030B18] selection:text-[#F5EAE4]"
       >
-        <PageLoaderBar />
-        <CartProvider>{children}</CartProvider>
+        <MotionProvider>
+          <PageLoaderBar />
+          <CartProvider>{children}</CartProvider>
+        </MotionProvider>
       </body>
     </html>
   );

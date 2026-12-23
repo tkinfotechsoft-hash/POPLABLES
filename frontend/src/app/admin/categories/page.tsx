@@ -132,7 +132,7 @@ export default function AdminCategoriesPage() {
   return (
     <AdminShell title="Categories">
       {error && (
-        <div className="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 text-xs mb-6">
+        <div className="bg-[#FE0032]/10 border border-[#FE0032]/30 text-[#FE0032] px-4 py-3 text-xs mb-6">
           {error}
         </div>
       )}
@@ -140,17 +140,17 @@ export default function AdminCategoriesPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <form
           onSubmit={handleSubmit}
-          className="lg:col-span-5 bg-white border border-[#171717]/10 p-6 space-y-4 self-start"
+          className="lg:col-span-5 bg-white border border-[#030B18]/10 p-6 space-y-4 self-start"
         >
           <div className="flex items-center justify-between">
-            <h2 className="text-xs uppercase tracking-[0.2em] font-medium">
+            <h2 className="text-xs uppercase tracking-[0.2em] font-medium text-[#030B18]">
               {editingId ? "Edit Category" : "Create Category"}
             </h2>
             {editingId && (
               <button
                 type="button"
                 onClick={resetForm}
-                className="text-[11px] uppercase tracking-wider text-[#B8B1A5] hover:text-[#171717]"
+                className="text-[11px] uppercase tracking-wider text-[#313E60] hover:text-[#FE0032]"
               >
                 Cancel
               </button>
@@ -158,61 +158,61 @@ export default function AdminCategoriesPage() {
           </div>
 
           <div>
-            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1">Name *</label>
+            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1 text-[#030B18]">Name *</label>
             <input
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Linen Shirts"
-              className="w-full border border-[#171717]/20 px-3 py-2 text-sm"
+              className="w-full border border-[#030B18]/20 px-3 py-2 text-sm text-[#030B18]"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] uppercase tracking-[0.18em] mb-1">Gender</label>
+              <label className="block text-[11px] uppercase tracking-[0.18em] mb-1 text-[#030B18]">Gender</label>
               <select
                 value={gender}
                 onChange={(e) => setGender(e.target.value as Gender)}
-                className="w-full border border-[#171717]/20 px-3 py-2 text-sm bg-white"
+                className="w-full border border-[#030B18]/20 px-3 py-2 text-sm bg-white text-[#030B18]"
               >
                 <option value="men">Men</option>
                 <option value="unisex">Unisex</option>
               </select>
             </div>
             <div>
-              <label className="block text-[11px] uppercase tracking-[0.18em] mb-1">Order</label>
+              <label className="block text-[11px] uppercase tracking-[0.18em] mb-1 text-[#030B18]">Order</label>
               <input
                 type="number"
                 value={displayOrder}
                 onChange={(e) => setDisplayOrder(Number(e.target.value))}
-                className="w-full border border-[#171717]/20 px-3 py-2 text-sm"
+                className="w-full border border-[#030B18]/20 px-3 py-2 text-sm text-[#030B18]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1">Slug</label>
+            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1 text-[#030B18]">Slug</label>
             <input
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
               placeholder="auto-generated if blank"
-              className="w-full border border-[#171717]/20 px-3 py-2 text-sm"
+              className="w-full border border-[#030B18]/20 px-3 py-2 text-sm text-[#030B18]"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1">Description</label>
+            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1 text-[#030B18]">Description</label>
             <textarea
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full border border-[#171717]/20 px-3 py-2 text-sm"
+              className="w-full border border-[#030B18]/20 px-3 py-2 text-sm text-[#030B18]"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1">
+            <label className="block text-[11px] uppercase tracking-[0.18em] mb-1 text-[#030B18]">
               Category Image
             </label>
             <CloudinaryImageUploader
@@ -223,12 +223,12 @@ export default function AdminCategoriesPage() {
             />
           </div>
 
-          <label className="flex items-center gap-2 text-xs">
+          <label className="flex items-center gap-2 text-xs text-[#030B18]">
             <input
               type="checkbox"
               checked={isActive}
               onChange={(e) => setIsActive(e.target.checked)}
-              className="accent-[#171717]"
+              className="accent-[#FE0032]"
             />
             Active (visible on storefront)
           </label>
@@ -236,17 +236,17 @@ export default function AdminCategoriesPage() {
           <button
             type="submit"
             disabled={saving}
-            className="w-full inline-flex items-center justify-center gap-2 bg-[#171717] text-white py-3 text-xs uppercase tracking-[0.2em]"
+            className="w-full inline-flex items-center justify-center gap-2 bg-[#FE0032] text-white py-3 text-xs uppercase tracking-[0.2em] hover:bg-[#FE0032]/90 transition"
           >
             <Plus className="w-3.5 h-3.5" />
             {saving ? "Saving..." : editingId ? "Update Category" : "Create Category"}
           </button>
         </form>
 
-        <div className="lg:col-span-7 bg-white border border-[#171717]/10 overflow-x-auto self-start">
+        <div className="lg:col-span-7 bg-white border border-[#030B18]/10 overflow-x-auto self-start">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#171717]/10 text-[10px] uppercase tracking-[0.2em] text-[#B8B1A5]">
+              <tr className="border-b border-[#030B18]/10 text-[10px] uppercase tracking-[0.2em] text-[#313E60]">
                 <th className="p-4">Category</th>
                 <th className="p-4">Gender</th>
                 <th className="p-4">Order</th>
@@ -256,28 +256,28 @@ export default function AdminCategoriesPage() {
             </thead>
             <tbody>
               {categories.map((c) => (
-                <tr key={c.id} className="border-b border-[#F5F3EF]">
+                <tr key={c.id} className="border-b border-[#F5EAE4]">
                   <td className="p-4">
                     <div className="flex items-center gap-3">
-                      <div className="relative w-10 h-12 bg-[#F5F3EF] shrink-0 overflow-hidden">
+                      <div className="relative w-10 h-12 bg-[#F5EAE4] shrink-0 overflow-hidden">
                         {c.image_url && (
                           <Image src={c.image_url} alt={c.name} fill sizes="40px" className="object-cover" />
                         )}
                       </div>
                       <div>
-                        <p className="font-medium">{c.name}</p>
-                        <p className="text-[11px] text-[#B8B1A5]">{c.slug}</p>
+                        <p className="font-medium text-[#030B18]">{c.name}</p>
+                        <p className="text-[11px] text-[#313E60]">{c.slug}</p>
                       </div>
                     </div>
                   </td>
-                  <td className="p-4 capitalize">{c.gender}</td>
-                  <td className="p-4">{c.display_order}</td>
+                  <td className="p-4 capitalize text-[#030B18]">{c.gender}</td>
+                  <td className="p-4 text-[#030B18]">{c.display_order}</td>
                   <td className="p-4">
                     <span
                       className={
                         c.is_active
-                          ? "bg-emerald-50 text-emerald-700 px-2 py-0.5 text-[10px] uppercase"
-                          : "bg-[#F5F3EF] text-[#171717]/60 px-2 py-0.5 text-[10px] uppercase"
+                          ? "bg-[#313E60] text-[#F5EAE4] px-2 py-0.5 text-[10px] uppercase"
+                          : "bg-[#F5EAE4] text-[#030B18]/70 px-2 py-0.5 text-[10px] uppercase"
                       }
                     >
                       {c.is_active ? "Active" : "Hidden"}
@@ -287,14 +287,14 @@ export default function AdminCategoriesPage() {
                     <button
                       type="button"
                       onClick={() => startEdit(c)}
-                      className="p-1.5 hover:bg-[#F5F3EF]"
+                      className="p-1.5 hover:bg-[#F5EAE4] text-[#030B18]"
                     >
                       <Edit3 className="w-4 h-4" />
                     </button>
                     <button
                       type="button"
                       onClick={() => setDeleteTarget(c)}
-                      className="p-1.5 hover:bg-rose-50 text-rose-600"
+                      className="p-1.5 hover:bg-[#FE0032]/10 text-[#FE0032]"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>

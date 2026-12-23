@@ -19,12 +19,12 @@ export default async function OffersPage() {
 
   return (
     <StorefrontShell settings={settings}>
-      <section className="bg-[#171717] text-white py-14 md:py-20">
+      <section className="bg-[#030B18] text-[#F5EAE4] py-14 md:py-20">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 space-y-4">
-          <p className="text-[11px] uppercase tracking-[0.28em] text-[#B8B1A5]">
+          <p className="text-[11px] uppercase tracking-[0.28em] text-[#FE0032]">
             Private Edit
           </p>
-          <h1 className="font-serif text-4xl md:text-5xl font-normal">
+          <h1 className="font-serif text-4xl md:text-5xl font-normal text-white">
             Special Offers
           </h1>
           {offers.length > 0 && (
@@ -32,16 +32,16 @@ export default async function OffersPage() {
               {offers.map((offer) => (
                 <div
                   key={offer.id}
-                  className="border border-white/15 p-6 bg-white/5 space-y-2"
+                  className="border border-white/15 p-6 bg-[#313E60]/60 space-y-2"
                 >
                   {offer.badge_text && (
-                    <span className="inline-block bg-white text-[#171717] text-[10px] uppercase tracking-[0.2em] px-2.5 py-1">
+                    <span className="inline-block bg-[#FE0032] text-white text-[10px] uppercase tracking-[0.2em] px-2.5 py-1">
                       {offer.badge_text}
                     </span>
                   )}
-                  <h2 className="font-serif text-2xl">{offer.title}</h2>
+                  <h2 className="font-serif text-2xl text-white">{offer.title}</h2>
                   {offer.description && (
-                    <p className="text-xs text-[#B8B1A5] leading-relaxed">
+                    <p className="text-xs text-[#F5EAE4]/80 leading-relaxed">
                       {offer.description}
                     </p>
                   )}

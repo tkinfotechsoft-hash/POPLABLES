@@ -1,79 +1,145 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { motion, useScroll, useTransform } from "motion/react";
 import { ArrowRight } from "lucide-react";
+import { EDITORIAL_EASE } from "@/lib/motion";
 import type { Banner } from "@/lib/types";
+import { AnimatedButton } from "../motion/AnimatedButton";
 
 export function HeroBanner({ banners }: { banners: Banner[] }) {
   const hero = banners[0];
+  const containerRef = useRef<HTMLElement>(null);
+  const [enableParallax, setEnableParallax] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const isDesktop = window.matchMedia("(min-width: 768px) and (pointer: fine)").matches;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setEnableParallax(isDesktop && !reduced);
+  }, []);
+
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start start", "end start"],
+  });
+  const imageY = useTransform(scrollYProgress, [0, 1], ["0%", "12%"]);
 
   if (!hero) {
     return (
-      <section className="relative bg-[#F5F3EF] min-h-[72vh] flex items-center justify-center px-6 py-24 text-center">
-        <div className="max-w-2xl space-y-6 animate-editorial">
-          <p className="text-[11px] uppercase tracking-[0.3em] text-[#171717]/70">
+      <section className="relative bg-[#F5EAE4] min-h-[72vh] flex items-center justify-center px-6 py-24 text-center border-b border-[#030B18]/10 overflow-hidden">
+        <div className="max-w-2xl space-y-6">
+          <motion.p
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: EDITORIAL_EASE }}
+            className="text-[11px] uppercase tracking-[0.3em] text-[#313E60]"
+          >
             POPLABELS Atelier
-          </p>
-          <h1 className="font-serif text-4xl sm:text-6xl md:text-7xl font-normal tracking-tight text-[#171717]">
+          </motion.p>
+          <motion.h1
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.08, ease: EDITORIAL_EASE }}
+            className="font-serif text-4xl sm:text-6xl md:text-7xl font-normal tracking-tight text-[#030B18]"
+          >
             Minimalist Luxury, Tailored for Now.
-          </h1>
-          <p className="text-sm sm:text-base text-[#171717]/70 max-w-lg mx-auto leading-relaxed">
+          </motion.h1>
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.6, delay: 0.2, ease: EDITORIAL_EASE }}
+            className="text-sm sm:text-base text-[#313E60] max-w-lg mx-auto leading-relaxed"
+          >
             Explore our men&apos;s collection. Order seamlessly through our WhatsApp personal concierge.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
-            <Link
-              href="/men"
-              className="bg-[#171717] text-white px-8 py-3.5 text-xs uppercase tracking-[0.22em] hover:bg-[#171717]/85 transition"
-            >
-              Shop Men
-            </Link>
-          </div>
+          </motion.p>
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.28, ease: EDITORIAL_EASE }}
+            className="flex flex-wrap items-center justify-center gap-4 pt-2"
+          >
+            <AnimatedButton href="/men" variant="primary" magnetic className="px-8 py-3.5">
+              <span>Shop Men</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </AnimatedButton>
+          </motion.div>
         </div>
       </section>
     );
   }
 
   return (
-    <section className="relative w-full h-[76vh] md:h-[85vh] bg-[#171717] overflow-hidden">
-      {/* Desktop Image */}
-      <Image
-        src={hero.desktop_image_url}
-        alt={hero.heading}
-        fill
-        priority
-        className={hero.mobile_image_url ? "hidden md:block object-cover" : "object-cover"}
-      />
-      {/* Mobile Image */}
-      {hero.mobile_image_url && (
+    <section
+      ref={containerRef}
+      className="relative w-full h-[76vh] md:h-[85vh] bg-[#030B18] overflow-hidden"
+    >
+      <motion.div
+        initial={{ scale: 1.06, opacity: 0.85 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ duration: 0.9, ease: EDITORIAL_EASE }}
+        style={enableParallax ? { y: imageY } : undefined}
+        className="absolute inset-0"
+      >
+        {/* Desktop Image */}
         <Image
-          src={hero.mobile_image_url}
+          src={hero.desktop_image_url}
           alt={hero.heading}
           fill
           priority
-          className="md:hidden object-cover"
+          className={hero.mobile_image_url ? "hidden md:block object-cover" : "object-cover"}
         />
-      )}
+        {/* Mobile Image */}
+        {hero.mobile_image_url && (
+          <Image
+            src={hero.mobile_image_url}
+            alt={hero.heading}
+            fill
+            priority
+            className="md:hidden object-cover"
+          />
+        )}
+      </motion.div>
 
-      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#030B18]/80 via-[#030B18]/30 to-transparent" />
 
       <div className="relative z-10 h-full max-w-[1440px] mx-auto px-6 sm:px-10 pb-14 md:pb-20 flex flex-col justify-end">
-        <div className="max-w-xl space-y-4 text-white animate-editorial">
+        <div className="max-w-xl space-y-4 text-[#F5EAE4]">
           {hero.subtitle && (
-            <p className="text-xs uppercase tracking-[0.28em] text-white/85">
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.1, ease: EDITORIAL_EASE }}
+              className="text-xs uppercase tracking-[0.28em] text-[#F5EAE4]/90"
+            >
               {hero.subtitle}
-            </p>
+            </motion.p>
           )}
-          <h1 className="font-serif text-4xl sm:text-6xl font-normal tracking-tight leading-[1.05]">
+          <motion.h1
+            initial={{ opacity: 0, y: 22 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.18, ease: EDITORIAL_EASE }}
+            className="font-serif text-4xl sm:text-6xl font-normal tracking-tight leading-[1.05] text-white"
+          >
             {hero.heading}
-          </h1>
-          <div className="pt-2">
-            <Link
+          </motion.h1>
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.3, ease: EDITORIAL_EASE }}
+            className="pt-2"
+          >
+            <AnimatedButton
               href={hero.destination_url || "/new-arrivals"}
-              className="inline-flex items-center gap-3 bg-white text-[#171717] px-7 py-3.5 text-xs uppercase tracking-[0.22em] hover:bg-[#F5F3EF] transition"
+              variant="primary"
+              magnetic
+              className="px-7 py-3.5"
             >
               <span>{hero.cta_text || "Explore Collection"}</span>
               <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
+            </AnimatedButton>
+          </motion.div>
         </div>
       </div>
     </section>

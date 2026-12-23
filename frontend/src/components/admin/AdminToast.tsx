@@ -53,14 +53,14 @@ export function AdminToastProvider({ children }: { children: React.ReactNode }) 
             key={t.id}
             className={cn(
               "pointer-events-auto flex items-start gap-3 px-4 py-3.5 border shadow-xl text-xs transition-all animate-toast",
-              t.variant === "success" && "bg-[#171717] text-white border-[#171717]",
-              t.variant === "error" && "bg-rose-600 text-white border-rose-700",
-              t.variant === "info" && "bg-white text-[#171717] border-[#171717]/20"
+              t.variant === "success" && "bg-[#030B18] text-[#F5EAE4] border-[#030B18]",
+              t.variant === "error" && "bg-[#FE0032] text-white border-[#FE0032]",
+              t.variant === "info" && "bg-[#313E60] text-[#F5EAE4] border-[#313E60]"
             )}
           >
-            {t.variant === "success" && <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-400" />}
+            {t.variant === "success" && <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#F5EAE4]" />}
             {t.variant === "error" && <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-white" />}
-            {t.variant === "info" && <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#171717]" />}
+            {t.variant === "info" && <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#F5EAE4]" />}
             <span className="flex-1 leading-relaxed">{t.message}</span>
             <button
               type="button"

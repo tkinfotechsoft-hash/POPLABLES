@@ -109,8 +109,8 @@ export function CloudinaryImageUploader({
         }}
         onClick={() => inputRef.current?.click()}
         className={cn(
-          "border-2 border-dashed p-8 text-center cursor-pointer transition bg-[#F5F3EF]/50",
-          dragging ? "border-[#171717] bg-[#F5F3EF]" : "border-[#171717]/20 hover:border-[#171717]/60"
+          "border-2 border-dashed p-8 text-center cursor-pointer transition bg-[#F5EAE4]/50",
+          dragging ? "border-[#030B18] bg-[#F5EAE4]" : "border-[#030B18]/20 hover:border-[#030B18]/60"
         )}
       >
         <input
@@ -121,28 +121,28 @@ export function CloudinaryImageUploader({
           className="hidden"
           onChange={(e) => handleFiles(e.target.files)}
         />
-        <UploadCloud className="w-7 h-7 mx-auto text-[#171717]/70 mb-2" />
-        <p className="text-xs uppercase tracking-[0.18em] font-medium">
+        <UploadCloud className="w-7 h-7 mx-auto text-[#313E60] mb-2" />
+        <p className="text-xs uppercase tracking-[0.18em] font-medium text-[#030B18]">
           {uploadingCount > 0
             ? `Uploading to Cloudinary (${progress}%)...`
             : "Drag & drop images here, or click to browse"}
         </p>
-        <p className="text-[11px] text-[#171717]/55 mt-1">
+        <p className="text-[11px] text-[#313E60] mt-1">
           JPEG, PNG, WEBP up to 10 MB • Stored securely on Cloudinary
         </p>
       </div>
 
       {uploadingCount > 0 && (
-        <div className="w-full h-1.5 bg-[#F5F3EF] overflow-hidden">
+        <div className="w-full h-1.5 bg-[#F5EAE4] overflow-hidden">
           <div
-            className="h-full bg-[#171717] transition-all duration-200"
+            className="h-full bg-[#FE0032] transition-all duration-200"
             style={{ width: `${progress}%` }}
           />
         </div>
       )}
 
       {error && (
-        <p className="text-xs text-rose-600 bg-rose-50 border border-rose-200 px-3 py-2">
+        <p className="text-xs text-[#FE0032] bg-[#FE0032]/10 border border-[#FE0032]/30 px-3 py-2">
           {error}
         </p>
       )}
@@ -154,10 +154,10 @@ export function CloudinaryImageUploader({
               key={`${img.public_id}-${idx}`}
               className={cn(
                 "border bg-white p-2 space-y-2",
-                img.is_primary ? "border-[#171717]" : "border-[#171717]/15"
+                img.is_primary ? "border-[#030B18]" : "border-[#030B18]/15"
               )}
             >
-              <div className="relative aspect-[3/4] bg-[#F5F3EF] overflow-hidden">
+              <div className="relative aspect-[3/4] bg-[#F5EAE4] overflow-hidden">
                 <Image
                   src={img.image_url}
                   alt={img.alt_text || "Uploaded product image"}
@@ -166,7 +166,7 @@ export function CloudinaryImageUploader({
                   className="object-cover"
                 />
                 {img.is_primary && (
-                  <span className="absolute top-2 left-2 bg-[#171717] text-white text-[9px] uppercase tracking-[0.18em] px-2 py-0.5">
+                  <span className="absolute top-2 left-2 bg-[#FE0032] text-white text-[9px] uppercase tracking-[0.18em] px-2 py-0.5">
                     Primary
                   </span>
                 )}
@@ -178,18 +178,18 @@ export function CloudinaryImageUploader({
                   onClick={() => setPrimary(idx)}
                   title="Set as primary image"
                   className={cn(
-                    "p-1.5 text-xs hover:bg-[#F5F3EF] transition",
-                    img.is_primary ? "text-[#171717]" : "text-[#B8B1A5]"
+                    "p-1.5 text-xs hover:bg-[#F5EAE4] transition",
+                    img.is_primary ? "text-[#030B18]" : "text-[#313E60]/60"
                   )}
                 >
-                  <Star className={cn("w-3.5 h-3.5", img.is_primary && "fill-[#171717]")} />
+                  <Star className={cn("w-3.5 h-3.5", img.is_primary && "fill-[#030B18]")} />
                 </button>
                 <div className="flex items-center gap-0.5">
                   <button
                     type="button"
                     onClick={() => move(idx, -1)}
                     disabled={idx === 0}
-                    className="p-1.5 hover:bg-[#F5F3EF] disabled:opacity-30"
+                    className="p-1.5 hover:bg-[#F5EAE4] disabled:opacity-30 text-[#030B18]"
                     title="Move left"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" />
@@ -198,7 +198,7 @@ export function CloudinaryImageUploader({
                     type="button"
                     onClick={() => move(idx, 1)}
                     disabled={idx === images.length - 1}
-                    className="p-1.5 hover:bg-[#F5F3EF] disabled:opacity-30"
+                    className="p-1.5 hover:bg-[#F5EAE4] disabled:opacity-30 text-[#030B18]"
                     title="Move right"
                   >
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -207,7 +207,7 @@ export function CloudinaryImageUploader({
                 <button
                   type="button"
                   onClick={() => remove(idx)}
-                  className="p-1.5 text-rose-600 hover:bg-rose-50 transition"
+                  className="p-1.5 text-[#FE0032] hover:bg-[#FE0032]/10 transition"
                   title="Delete image"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
