@@ -37,7 +37,7 @@ export function HeroBanner({ banners }: { banners: Banner[] }) {
             transition={{ duration: 0.5, ease: EDITORIAL_EASE }}
             className="text-[11px] uppercase tracking-[0.3em] text-[#313E60]"
           >
-            POPLABELS Atelier
+            POPLABELZ Atelier
           </motion.p>
           <motion.h1
             initial={{ opacity: 0, y: 20 }}

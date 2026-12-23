@@ -80,7 +80,7 @@ export function Header({ settings }: { settings: StoreSettings }) {
           href="/"
           className="font-serif text-2xl md:text-3xl tracking-[0.26em] uppercase font-medium text-white select-none hover:opacity-90 transition-opacity"
         >
-          {settings.brand_name || "POPLABELS"}
+          {settings.brand_name || "POPLABELZ"}
         </Link>
 
         {/* Right: Secondary Nav + Search + Bag */}

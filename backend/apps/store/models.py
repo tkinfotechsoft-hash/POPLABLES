@@ -6,7 +6,7 @@ class StoreSettings(models.Model):
     """Singleton-like store configuration managed by admin."""
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    brand_name = models.CharField(max_length=120, default="POPLABELS")
+    brand_name = models.CharField(max_length=120, default="POPLABELZ")
     logo_url = models.URLField(max_length=500, blank=True)
     logo_public_id = models.CharField(max_length=255, blank=True)
     whatsapp_number = models.CharField(
@@ -14,7 +14,7 @@ class StoreSettings(models.Model):
         default="918072474131",
         help_text="International format without + or spaces, e.g. 918072474131",
     )
-    contact_email = models.EmailField(default="concierge@poplabels.com")
+    contact_email = models.EmailField(default="concierge@poplabelz.com")
     instagram_url = models.URLField(max_length=300, blank=True)
     facebook_url = models.URLField(max_length=300, blank=True)
     store_description = models.TextField(

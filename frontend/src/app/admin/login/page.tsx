@@ -43,7 +43,7 @@ export default function AdminLoginPage() {
     <div className="min-h-screen bg-[#030B18] flex flex-col items-center justify-center px-4">
       <div className="w-full max-w-md bg-[#F5EAE4] border border-white/15 p-8 sm:p-10 space-y-6">
         <div className="text-center space-y-2">
-          <p className="font-serif text-3xl tracking-[0.26em] uppercase text-[#030B18]">POPLABELS</p>
+          <p className="font-serif text-3xl tracking-[0.26em] uppercase text-[#030B18]">POPLABELZ</p>
           <p className="text-[11px] uppercase tracking-[0.22em] text-[#313E60] flex items-center justify-center gap-1.5">
             <Lock className="w-3.5 h-3.5 text-[#FE0032]" />
             Admin Studio Access

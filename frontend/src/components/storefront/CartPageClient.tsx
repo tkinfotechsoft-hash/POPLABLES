@@ -56,7 +56,7 @@ export function CartPageClient({ currency = "INR" }: { currency?: string }) {
     <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-10 md:py-16">
       <div className="border-b border-[#030B18]/15 pb-6 mb-10 flex items-end justify-between">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.26em] text-[#313E60]">POPLABELS Bag</p>
+          <p className="text-[11px] uppercase tracking-[0.26em] text-[#313E60]">POPLABELZ Bag</p>
           <h1 className="font-serif text-3xl md:text-4xl font-normal mt-1 text-[#030B18]">
             Shopping Bag ({items.reduce((a, i) => a + i.quantity, 0)})
           </h1>
@@ -190,7 +190,7 @@ export function CartPageClient({ currency = "INR" }: { currency?: string }) {
             )}
 
             <p className="text-[11px] text-[#313E60] leading-relaxed">
-              No online payment required. Your order enquiry will be sent directly to our POPLABELS WhatsApp concierge.
+              No online payment required. Your order enquiry will be sent directly to our POPLABELZ WhatsApp concierge.
             </p>
           </div>
         </div>

@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "About Us",
-  description: "The story, craftsmanship, and editorial philosophy behind POPLABELS.",
+  description: "The story, craftsmanship, and editorial philosophy behind POPLABELZ.",
 };
 
 export default async function AboutPage() {

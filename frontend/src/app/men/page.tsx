@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Men's Collection",
-  description: "Explore POPLABELS Men's tailored shirts, trousers, jackets, and contemporary essentials.",
+  description: "Explore POPLABELZ Men's tailored shirts, trousers, jackets, and contemporary essentials.",
 };
 
 export default async function MensCollectionPage() {
@@ -26,7 +26,7 @@ export default async function MensCollectionPage() {
       <section className="bg-[#313E60] text-[#F5EAE4] py-14 md:py-20 border-b border-[#030B18]/10">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 space-y-4">
           <p className="text-[11px] uppercase tracking-[0.28em] text-[#F5EAE4]/75">
-            POPLABELS Menswear
+            POPLABELZ Menswear
           </p>
           <h1 className="font-serif text-4xl md:text-5xl font-normal text-white">
             Men&apos;s Collection

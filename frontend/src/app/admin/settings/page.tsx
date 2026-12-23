@@ -146,7 +146,7 @@ export default function AdminStoreSettingsPage() {
                 type="url"
                 value={settings.instagram_url}
                 onChange={(e) => setSettings({ ...settings, instagram_url: e.target.value })}
-                placeholder="https://instagram.com/poplabels"
+                placeholder="https://instagram.com/poplabelz"
                 className="w-full border border-[#030B18]/20 px-3.5 py-2.5 text-sm text-[#030B18]"
               />
             </div>
@@ -159,7 +159,7 @@ export default function AdminStoreSettingsPage() {
                 type="url"
                 value={settings.facebook_url}
                 onChange={(e) => setSettings({ ...settings, facebook_url: e.target.value })}
-                placeholder="https://facebook.com/poplabels"
+                placeholder="https://facebook.com/poplabelz"
                 className="w-full border border-[#030B18]/20 px-3.5 py-2.5 text-sm text-[#030B18]"
               />
             </div>

@@ -153,7 +153,7 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
       const siteUrl =
         typeof window !== "undefined"
           ? window.location.origin
-          : process.env.NEXT_PUBLIC_SITE_URL || "https://poplabels.vercel.app";
+          : process.env.NEXT_PUBLIC_SITE_URL || "https://poplabelz.vercel.app";
 
       const url = buildWhatsAppCartCheckoutUrl({
         brandName: res.brand_name,
@@ -205,7 +205,7 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
               Review &amp; Send on WhatsApp
             </h1>
             <p className="text-sm text-[#313E60] leading-relaxed max-w-lg mx-auto">
-              Your order is <strong className="text-[#030B18]">not confirmed yet</strong>. It is submitted only after you send the pre-filled message in WhatsApp and our POPLABELS team confirms product availability and delivery details.
+              Your order is <strong className="text-[#030B18]">not confirmed yet</strong>. It is submitted only after you send the pre-filled message in WhatsApp and our POPLABELZ team confirms product availability and delivery details.
             </p>
           </div>
 
@@ -245,7 +245,7 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
               </button>
             ) : (
               <p className="text-xs text-[#313E60] py-2 font-medium">
-                Shopping bag cleared. Thank you for choosing POPLABELS.
+                Shopping bag cleared. Thank you for choosing POPLABELZ.
               </p>
             )}
 

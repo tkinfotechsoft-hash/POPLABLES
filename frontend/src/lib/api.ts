@@ -15,11 +15,11 @@ const API_BASE =
 
 export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   id: "default",
-  brand_name: "POPLABELS",
+  brand_name: "POPLABELZ",
   logo_url: "",
   logo_public_id: "",
   whatsapp_number: "918072474131",
-  contact_email: "concierge@poplabels.com",
+  contact_email: "concierge@poplabelz.com",
   instagram_url: "",
   facebook_url: "",
   store_description:

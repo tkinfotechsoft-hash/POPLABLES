@@ -55,7 +55,7 @@ export interface WhatsAppOrderParams {
 
 export function buildWhatsAppProductOrderUrl(params: WhatsAppOrderParams): string {
   const number = normalizeWhatsAppNumber(params.whatsappNumber);
-  const message = `Hello POPLABELS!
+  const message = `Hello POPLABELZ!
 
 I am interested in ordering:
 
@@ -79,7 +79,7 @@ export function buildWhatsAppContactUrl(whatsappNumber: string, customMessage?: 
   const number = normalizeWhatsAppNumber(whatsappNumber);
   const text =
     customMessage ||
-    "Hello POPLABELS! I would like assistance with your collection.";
+    "Hello POPLABELZ! I would like assistance with your collection.";
   return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
 }
 
@@ -142,7 +142,7 @@ export function buildWhatsAppCartCheckoutUrl(params: WhatsAppCartCheckoutParams)
     .filter(Boolean)
     .join("\n");
 
-  const message = `Hello ${params.brandName || "POPLABELS"}!
+  const message = `Hello ${params.brandName || "POPLABELZ"}!
 
 I would like to place an order enquiry:
 
@@ -186,17 +186,17 @@ export function buildCustomerWhatsAppStatusUrl(params: {
   const totalFmt = formatPrice(params.total, params.currency);
 
   const statusMessages: Record<string, string> = {
-    pending_whatsapp: `Hello ${params.customerName}! Thank you for your POPLABELS enquiry (${params.orderReference}) totaling ${totalFmt}. Our concierge is reviewing availability and will confirm shortly.`,
-    confirmed: `Hello ${params.customerName}! Great news — your POPLABELS order (${params.orderReference}) totaling ${totalFmt} is CONFIRMED. We will notify you once it is packed.`,
-    packed: `Hello ${params.customerName}! Your POPLABELS order (${params.orderReference}) has been PACKED and is being prepared for dispatch.`,
-    shipped: `Hello ${params.customerName}! Your POPLABELS order (${params.orderReference}) has been SHIPPED and is on its way to ${params.city} - ${params.pinCode}.`,
-    delivered: `Hello ${params.customerName}! Your POPLABELS order (${params.orderReference}) has been DELIVERED. Thank you for choosing POPLABELS!`,
-    cancelled: `Hello ${params.customerName}, regarding your POPLABELS order (${params.orderReference}) — this order has been CANCELLED. Please reply if you need any assistance.`,
+    pending_whatsapp: `Hello ${params.customerName}! Thank you for your POPLABELZ enquiry (${params.orderReference}) totaling ${totalFmt}. Our concierge is reviewing availability and will confirm shortly.`,
+    confirmed: `Hello ${params.customerName}! Great news — your POPLABELZ order (${params.orderReference}) totaling ${totalFmt} is CONFIRMED. We will notify you once it is packed.`,
+    packed: `Hello ${params.customerName}! Your POPLABELZ order (${params.orderReference}) has been PACKED and is being prepared for dispatch.`,
+    shipped: `Hello ${params.customerName}! Your POPLABELZ order (${params.orderReference}) has been SHIPPED and is on its way to ${params.city} - ${params.pinCode}.`,
+    delivered: `Hello ${params.customerName}! Your POPLABELZ order (${params.orderReference}) has been DELIVERED. Thank you for choosing POPLABELZ!`,
+    cancelled: `Hello ${params.customerName}, regarding your POPLABELZ order (${params.orderReference}) — this order has been CANCELLED. Please reply if you need any assistance.`,
   };
 
   const text =
     statusMessages[params.status] ||
-    `Hello ${params.customerName}! Update regarding your POPLABELS order (${params.orderReference}): status is now ${params.status.toUpperCase()}.`;
+    `Hello ${params.customerName}! Update regarding your POPLABELZ order (${params.orderReference}): status is now ${params.status.toUpperCase()}.`;
 
   return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
 }

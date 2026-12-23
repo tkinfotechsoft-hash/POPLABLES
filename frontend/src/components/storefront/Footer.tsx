@@ -23,7 +23,7 @@ export function Footer({ settings }: { settings: StoreSettings }) {
           {/* Brand */}
           <div className="space-y-4 md:col-span-1">
             <h3 className="font-serif text-2xl tracking-[0.25em] uppercase text-white">
-              {settings.brand_name || "POPLABELS"}
+              {settings.brand_name || "POPLABELZ"}
             </h3>
             <p className="text-xs leading-relaxed text-[#F5EAE4]/75 max-w-xs">
               {settings.store_description}
@@ -125,7 +125,7 @@ export function Footer({ settings }: { settings: StoreSettings }) {
                   href={settings.instagram_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Instagram @POPLABLEZ"
+                  aria-label="Instagram @POPLABELZ"
                   className="inline-flex items-center gap-1.5 text-xs hover:text-[#FE0032] transition-all duration-200"
                 >
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="w-4 h-4">
@@ -133,7 +133,7 @@ export function Footer({ settings }: { settings: StoreSettings }) {
                     <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
                     <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
                   </svg>
-                  <span>@POPLABLEZ</span>
+                  <span>@POPLABELZ</span>
                 </a>
               )}
               {settings.facebook_url && (
@@ -154,7 +154,7 @@ export function Footer({ settings }: { settings: StoreSettings }) {
 
       <div className="border-t border-white/10 bg-[#030B18]">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] tracking-[0.16em] uppercase text-[#F5EAE4]/60">
-          <p>© {new Date().getFullYear()} {settings.brand_name || "POPLABELS"}. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} {settings.brand_name || "POPLABELZ"}. All rights reserved.</p>
           <p>Curated Fashion Catalogue • WhatsApp Direct</p>
         </div>
       </div>

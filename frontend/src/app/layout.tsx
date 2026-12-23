@@ -20,15 +20,15 @@ const cormorant = Cormorant_Garamond({
 
 export const metadata: Metadata = {
   title: {
-    default: "POPLABLEZ | Contemporary Luxury Fashion",
-    template: "%s | POPLABLEZ",
+    default: "POPLABELZ | Contemporary Luxury Fashion",
+    template: "%s | POPLABELZ",
   },
   description:
-    "POPLABLEZ is a contemporary men's fashion house. Explore curated collections and order directly via WhatsApp.",
+    "POPLABELZ is a contemporary men's fashion house. Explore curated collections and order directly via WhatsApp.",
   openGraph: {
     type: "website",
-    siteName: "POPLABLEZ",
-    title: "POPLABLEZ | Contemporary Luxury Fashion",
+    siteName: "POPLABELZ",
+    title: "POPLABELZ | Contemporary Luxury Fashion",
     description:
       "Minimalist luxury clothing for men. Browse editorial collections and order effortlessly through WhatsApp.",
   },

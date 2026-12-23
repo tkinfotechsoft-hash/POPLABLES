@@ -25,7 +25,7 @@ export default function AdminLoading() {
     <div className="min-h-screen bg-[#F5EAE4] text-[#030B18] flex">
       <aside className="hidden lg:flex lg:sticky lg:top-0 lg:h-screen lg:shrink-0 w-64 bg-[#030B18] text-[#F5EAE4] flex-col">
         <div className="h-16 px-6 flex items-center border-b border-white/10">
-          <span className="font-serif text-xl tracking-[0.25em] uppercase text-white">POPLABELS</span>
+          <span className="font-serif text-xl tracking-[0.25em] uppercase text-white">POPLABELZ</span>
         </div>
         <p className="px-6 pt-5 pb-2 text-[10px] uppercase tracking-[0.24em] text-[#F5EAE4]/55">
           Admin Studio

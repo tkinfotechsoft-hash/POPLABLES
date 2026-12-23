@@ -190,7 +190,7 @@ export function AdminShell({
         <div>
           <div className="h-16 px-6 flex items-center justify-between border-b border-white/10">
             <Link href="/admin" className="font-serif text-xl tracking-[0.25em] uppercase text-white">
-              POPLABELS
+              POPLABELZ
             </Link>
             <button
               type="button"

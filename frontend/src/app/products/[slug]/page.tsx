@@ -20,9 +20,9 @@ export async function generateMetadata({
     title: product.name,
     description:
       product.description?.slice(0, 155) ||
-      `${product.name} (${product.sku}) — Order directly via WhatsApp at POPLABELS.`,
+      `${product.name} (${product.sku}) — Order directly via WhatsApp at POPLABELZ.`,
     openGraph: {
-      title: `${product.name} | POPLABLEZ`,
+      title: `${product.name} | POPLABELZ`,
       description: product.description?.slice(0, 155) || product.name,
       images: primaryImg ? [{ url: primaryImg }] : [],
     },
@@ -53,7 +53,7 @@ export default async function ProductDetailPage({
     image: product.images?.map((i) => i.image_url) || [],
     brand: {
       "@type": "Brand",
-      name: settings.brand_name || "POPLABELS",
+      name: settings.brand_name || "POPLABELZ",
     },
     offers: {
       "@type": "Offer",

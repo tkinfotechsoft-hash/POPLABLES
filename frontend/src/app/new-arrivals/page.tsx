@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "New Arrivals",
-  description: "Discover the latest arrivals in the Men's collection at POPLABELS.",
+  description: "Discover the latest arrivals in the Men's collection at POPLABELZ.",
 };
 
 export default async function NewArrivalsPage() {

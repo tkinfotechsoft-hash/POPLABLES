@@ -17,7 +17,7 @@ export async function generateMetadata({
   if (!cat) return { title: "Category" };
   return {
     title: `${cat.name} (${cat.gender.toUpperCase()})`,
-    description: cat.description || `Shop ${cat.name} at POPLABELS.`,
+    description: cat.description || `Shop ${cat.name} at POPLABELZ.`,
   };
 }
 
