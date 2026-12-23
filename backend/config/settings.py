@@ -14,9 +14,17 @@ DEBUG = os.getenv("DJANGO_DEBUG", "True").lower() in ("true", "1", "yes")
 
 ALLOWED_HOSTS = [
     h.strip()
-    for h in os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+    for h in os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,.onrender.com").split(",")
     if h.strip()
 ]
+render_host = os.getenv("RENDER_EXTERNAL_HOSTNAME", "").strip()
+if render_host and render_host not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(render_host)
+if os.getenv("RENDER") and ".onrender.com" not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(".onrender.com")
+for local_host in ("localhost", "127.0.0.1"):
+    if local_host not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(local_host)
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -72,9 +80,30 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
+def _normalize_database_url(raw_url: str) -> str:
+    """Handle unencoded '@' or accidental '[password]' brackets in pasted Supabase URLs."""
+    if not raw_url or "://" not in raw_url:
+        return raw_url
+    scheme, rest = raw_url.split("://", 1)
+    if "@" not in rest:
+        return raw_url
+    # Split on the LAST '@' so any '@' inside the password stays in userinfo
+    userinfo, host_and_path = rest.rsplit("@", 1)
+    if ":" in userinfo:
+        user, password = userinfo.split(":", 1)
+        if password.startswith("[") and password.endswith("]"):
+            password = password[1:-1]
+        password = password.replace("@", "%40")
+        userinfo = f"{user}:{password}"
+    return f"{scheme}://{userinfo}@{host_and_path}"
+
+
+_raw_db_url = os.getenv("DATABASE_URL", "").strip()
+_normalized_db_url = _normalize_database_url(_raw_db_url) if _raw_db_url else f"sqlite:///{BASE_DIR / 'db.sqlite3'}"
+
 DATABASES = {
-    "default": dj_database_url.config(
-        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+    "default": dj_database_url.parse(
+        _normalized_db_url,
         conn_max_age=int(os.getenv("DB_CONN_MAX_AGE", "0")),
         conn_health_checks=True,
     )
@@ -169,6 +198,7 @@ CSRF_TRUSTED_ORIGINS = [
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_SSL_REDIRECT = os.getenv("SECURE_SSL_REDIRECT", "True").lower() == "true"
+    SECURE_REDIRECT_EXEMPT = [r"^api/health/$"]
     SECURE_HSTS_SECONDS = 31536000
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
